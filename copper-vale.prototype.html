@@ -1,0 +1,1414 @@
+<!doctype html>
+<!-- Throwaway logic prototype. No build, data storage or network access. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Copper Vale · A network duel</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --paper: #f7efda;
+        --muted: #b5c5bb;
+        --night: #0e2325;
+        --pine: #173336;
+        --seam: #365052;
+        --sun: #ffd082;
+        --you: #76e1c7;
+        --bot: #ff9d78;
+        --ink: #142d2c;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 40% 10%, #19393a, transparent 60%), var(--night);
+        color: var(--paper);
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      main {
+        width: min(1200px, 95%);
+        margin: 0 auto;
+        padding: 20px 0 28px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font:
+          normal 32px/1.1 Georgia,
+          serif;
+        letter-spacing: -0.03em;
+      }
+      h1 {
+        font-size: clamp(34px, 4vw, 50px);
+      }
+      h3 {
+        font-size: 24px;
+      }
+      button,
+      select {
+        font: inherit;
+        color: var(--paper);
+        border: 1px solid #526867;
+        border-radius: 6px;
+        background: transparent;
+        padding: 9px 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid var(--sun);
+        outline-offset: 3px;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        background: #274646;
+        border-color: var(--muted);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button.main {
+        background: var(--sun);
+        color: var(--ink);
+        border: none;
+        padding: 13px 16px;
+        font-weight: 750;
+      }
+      button.main:hover:not(:disabled) {
+        background: #ffdda5;
+      }
+      .mini,
+      .small,
+      small {
+        font-size: 13px;
+      }
+      .small,
+      small,
+      .fine,
+      .intro {
+        color: var(--muted);
+      }
+      .eyebrow,
+      .tag {
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 750;
+        color: var(--sun);
+      }
+      .row,
+      .head,
+      .brand,
+      .btns,
+      .stats,
+      .sectionhead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .head,
+      .sectionhead,
+      .row {
+        justify-content: space-between;
+      }
+      .btns {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .tag {
+        letter-spacing: 0.12em;
+        border: 1px solid #927c55;
+        border-radius: 4px;
+        padding: 3px 7px;
+        align-self: center;
+      }
+      .intro {
+        margin: 5px 0 13px;
+        font-size: 14px;
+      }
+      .scoreboard {
+        display: grid;
+        grid-template-columns: 1fr 175px 1fr;
+        align-items: center;
+        gap: 20px;
+        border-block: 1px solid var(--seam);
+        padding: 12px 0;
+        margin-bottom: 16px;
+      }
+      .company {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .company.r {
+        flex-direction: row-reverse;
+        text-align: right;
+      }
+      .company strong {
+        font:
+          normal 39px/1 Georgia,
+          serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .company .who {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .you {
+        color: var(--you);
+      }
+      .bot {
+        color: var(--bot);
+      }
+      .scoreboard .mid {
+        text-align: center;
+      }
+      .meter {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .meter i {
+        height: 5px;
+        flex: 1;
+        background: var(--seam);
+        border-radius: 1px;
+      }
+      .meter i.past {
+        background: var(--sun);
+      }
+      .meter i.now {
+        outline: 1px solid var(--sun);
+      }
+      .play {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 18px;
+        align-items: start;
+      }
+      #board {
+        display: block;
+        width: 100%;
+        border-radius: 9px;
+        box-shadow: 0 5px 18px #07151744;
+        background: #eae3c9;
+        touch-action: manipulation;
+      }
+      #board .hit {
+        cursor: pointer;
+        outline: none;
+      }
+      #board .hit:focus-visible {
+        filter: drop-shadow(0 0 3px #006658);
+      }
+      #board .hit:hover .ring,
+      #board .hit:focus-visible .ring {
+        stroke: #152f30;
+        stroke-width: 3;
+        stroke-dasharray: 4 2;
+      }
+      .legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px 20px;
+        flex-wrap: wrap;
+        margin-top: 11px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend b {
+        display: inline-grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+        line-height: 1;
+        background: var(--paper);
+        border-radius: 50%;
+        color: var(--ink);
+        margin-right: 4px;
+      }
+      .legend b.mill {
+        border-radius: 3px;
+        background: var(--sun);
+      }
+      .legend b.slash {
+        background: #a84529;
+        color: white;
+      }
+      aside {
+        background: #193537;
+        border: 1px solid #3e5958;
+        border-radius: 9px;
+        padding: 19px;
+        box-shadow: 0 5px 18px #07151725;
+      }
+      aside h2 {
+        margin: 8px 0 13px;
+        font-size: 29px;
+      }
+      aside h3 {
+        margin: 4px 0 10px;
+      }
+      aside p + p {
+        margin-top: 10px;
+      }
+      aside p {
+        font-size: 14px;
+      }
+      aside button {
+        width: 100%;
+        margin-top: 10px;
+      }
+      aside .badge {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .badge:before {
+        content: '';
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--bot);
+        margin-right: 5px;
+      }
+      .sep {
+        border-top: 1px solid #3c5656;
+        margin: 15px 0;
+      }
+      .list {
+        display: grid;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      .how {
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        font-size: 14px;
+      }
+      .how > b:first-child {
+        border: 1px solid var(--seam);
+        background: #0f272a;
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        color: var(--sun);
+        font-size: 18px;
+        border-radius: 5px;
+      }
+      .how span b {
+        color: var(--paper);
+      }
+      .how span {
+        color: #cddecf;
+      }
+      select {
+        background: #102a2c;
+        font-size: 14px;
+        padding: 10px;
+        width: 100%;
+        margin-top: 6px;
+      }
+      .callout {
+        background: #10292c;
+        border-radius: 6px;
+        padding: 12px;
+        margin: 12px 0;
+      }
+      .callout p {
+        margin-top: 5px;
+      }
+      .delta {
+        font-size: 21px;
+        font-weight: 650;
+      }
+      .risk {
+        color: #ffcf85;
+      }
+      #legendtext {
+        margin-top: 10px;
+      }
+      #actions {
+        margin-top: 15px;
+      }
+      #actions button + .small {
+        display: block;
+        text-align: center;
+        margin-top: 8px;
+      }
+      details {
+        border-top: 1px solid var(--seam);
+        margin-top: 18px;
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+      }
+      #log {
+        display: grid;
+        gap: 9px;
+        margin: 10px 0;
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: 60px 1fr 1fr 100px;
+        gap: 8px;
+        padding: 8px;
+        background: #163134;
+        border-radius: 5px;
+      }
+      dialog {
+        padding: 25px;
+        border: 1px solid var(--seam);
+        border-radius: 12px;
+        background: #142e30;
+        color: var(--paper);
+        width: min(540px, 94%);
+        max-height: 92vh;
+      }
+      dialog::backdrop {
+        background: #051214b9;
+      }
+      dialog p,
+      dialog .btns,
+      dialog label {
+        display: block;
+        margin-top: 14px;
+      }
+      dialog .btns button {
+        margin: 4px 4px 0 0;
+      }
+      dialog button[aria-pressed='true'] {
+        background: var(--sun);
+        color: var(--ink);
+      }
+      dialog .main {
+        width: 100%;
+        margin-top: 20px;
+      }
+      dialog .close {
+        font-size: 22px;
+        line-height: 1;
+        padding: 7px 11px;
+      }
+      #lesson {
+        border-left: 3px solid var(--sun);
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        background: #1d3a39;
+      }
+      #lesson:empty {
+        display: none;
+      }
+      #lesson button {
+        margin: 4px 6px 4px 0;
+        font-size: 14px;
+      }
+      footer {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 20px;
+      }
+      @media (max-width: 1010px) {
+        .play {
+          grid-template-columns: minmax(0, 1fr) 284px;
+          gap: 12px;
+        }
+        aside {
+          padding: 14px;
+        }
+        .company {
+          gap: 8px;
+        }
+        .scoreboard {
+          grid-template-columns: 1fr 110px 1fr;
+          gap: 9px;
+        }
+      }
+      @media (max-width: 830px) {
+        .play {
+          grid-template-columns: 100%;
+        }
+        .head {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        main {
+          padding-top: 12px;
+        }
+        .scoreboard {
+          grid-template-columns: 1fr 95px 1fr;
+          gap: 5px;
+        }
+        .btns button {
+          font-size: 13px;
+          padding: 7px 10px;
+        }
+        .company .who {
+          font-size: 14px;
+        }
+        .company strong {
+          font-size: 29px;
+        }
+        .legend {
+          margin-top: 7px;
+          gap: 7px 14px;
+        }
+        .entry {
+          grid-template-columns: 35px 1fr 1fr 55px;
+          font-size: 13px;
+        }
+        aside .list {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        aside h2 {
+          margin: 4px 0 8px;
+        }
+      }
+      @media (max-width: 570px) {
+        .brand svg {
+          width: 31px;
+          height: 34px;
+        }
+        .brand {
+          gap: 9px;
+        }
+        .intro {
+          font-size: 13px;
+          margin-bottom: 9px;
+        }
+        .scoreboard .small {
+          font-size: 11px;
+        }
+        .scoreboard {
+          grid-template-columns: 1fr 76px 1fr;
+          padding: 8px 0;
+          margin-bottom: 10px;
+        }
+        .eyebrow {
+          font-size: 10px;
+          letter-spacing: 0.1em;
+        }
+        .scoreboard .meter {
+          gap: 2px;
+        }
+        .scoreboard .eyebrow {
+          font-size: 9px;
+          letter-spacing: 0.02em;
+          white-space: nowrap;
+        }
+        .company {
+          gap: 6px;
+          align-items: start;
+        }
+        .company strong {
+          font-size: 24px;
+        }
+        .company .who {
+          font-size: 12px;
+        }
+        .company .small span {
+          display: block;
+        }
+        .btns {
+          gap: 6px;
+        }
+        .legend {
+          font-size: 11px;
+          gap: 4px 10px;
+        }
+        .legend b {
+          margin-right: 0;
+        }
+        aside .list {
+          grid-template-columns: 1fr;
+          gap: 5px;
+        }
+        aside .how {
+          font-size: 13px;
+        }
+        .tag {
+          font-size: 9px;
+        }
+        aside h2 {
+          font-size: 24px;
+        }
+        #board .location {
+          font-size: 18px;
+        }
+        #board .num {
+          font-size: 23px;
+        }
+        .btns button {
+          padding: 6px 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <div class="brand">
+          <svg
+            viewBox="0 0 46 48"
+            width="44"
+            height="46"
+            aria-hidden="true"
+            fill="none"
+            stroke="#ffd082"
+          >
+            <path stroke-width="2" d="M23 1 44 13V35L23 47 2 35V13Z" />
+            <path fill="#ffd082" d="m27 7-16 20h10l-3 14 17-21H25Z" />
+            <path d="M6 20h7m-7 3h5m23 2h6m-8 3h8" />
+          </svg>
+          <h1>Copper Vale</h1>
+          <span class="tag">Prototype</span>
+        </div>
+        <nav class="btns">
+          <button onclick="show('rules')">How to play</button
+          ><button onclick="walk(0)">Try a position</button><button onclick="setup()">New match</button>
+        </nav>
+      </header>
+      <p class="intro">
+        Can you risk a longer line for more points, or will your rival cut it before you close the loop?
+      </p>
+      <div id="score" class="scoreboard"></div>
+      <div id="lesson"></div>
+      <section class="play">
+        <div>
+          <svg
+            id="board"
+            viewBox="0 0 820 540"
+            role="group"
+            aria-label="Map of Copper Vale. Pick a site or a marked rival line."
+          ></svg>
+          <div class="legend">
+            <span><b>2</b> Town income</span><span><b class="mill">4</b> Mill</span
+            ><span><b>◇</b> Relay · 0</span><span><b class="slash">✂</b> Cut here</span
+            ><span><b class="mill">−2</b> Income at risk</span><span>┄ Route</span>
+          </div>
+        </div>
+        <aside id="panel" aria-label="Orders"></aside>
+      </section>
+      <details id="book">
+        <summary id="logtitle">Round log</summary>
+        <div id="log"></div>
+      </details>
+      <footer class="row">
+        <span id="seed"></span><button class="mini" onclick="restart()">Replay opening</button>
+      </footer>
+      <div
+        role="status"
+        id="announcement"
+        style="position: absolute; clip-path: inset(100%); height: 1px; width: 1px; overflow: hidden"
+      ></div>
+    </main>
+    <dialog id="rules">
+      <div class="sectionhead">
+        <h2>How to play</h2>
+        <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <p>
+        Earn more points than the bot in 12 rounds. Each lit town and mill pays its number every round,
+        including the round you connect it. Tied totals mean a draw.
+      </p>
+      <p>
+        <b class="you">You run West.</b> Follow teal lines from your generator. The bot runs East in
+        orange. A diamond relay pays nothing but can connect several paths.
+      </p>
+      <p>
+        <b>One secret order each.</b> The bot chooses from the same public map before you plan. You can
+        change your order until you lock it. Both orders take effect before scoring. There are no dice.
+      </p>
+      <p>
+        <b>Extend.</b> Take an empty site next to your lit network. It links to all your neighbors, even
+        dark ones. If you both pick the same site, it closes permanently to both of you.
+      </p>
+      <p>
+        <b>Boost.</b> Upgrade a lit town or mill once for +2 permanent income. Boost also refills your
+        single charge. You both start charged.
+      </p>
+      <p>
+        <b>Cut.</b> Spend a charge to break a live rival line with an endpoint next to one of your lit
+        sites. It stays out this round and the next. Orders are legal based on the starting map, even if
+        their origin goes dark.
+      </p>
+      <p>
+        <b>Gold numbers on teal lines</b> show the income you would lose if the bot cut that line this
+        round. Select an order to see how it changes the danger. The rival can cut at most one line.
+      </p>
+      <p>
+        A branch without a path home goes dark. It earns nothing and cannot start an order. It comes back
+        when the line recovers or you connect another path. A loop can foil a cut in the very same round.
+      </p>
+      <button class="main" onclick="this.closest('dialog').close()">Back to the valley</button>
+    </dialog>
+    <dialog id="compare"></dialog>
+    <dialog id="new"></dialog>
+    <dialog id="walk"></dialog>
+    <script>
+      const sites = [
+        [140, 65, 1, 'Lark'],
+        [270, 60, 2, 'Ivy'],
+        [410, 70, 4, 'High Mill'],
+        [550, 60, 2, 'Limekiln'],
+        [680, 65, 1, 'Finch'],
+        [78, 162, 1, 'Brook'],
+        [207, 161, 0, 'Elm'],
+        [337, 176, 2, 'Alder'],
+        [483, 161, 0, 'East Ford'],
+        [613, 176, 0, 'Fern'],
+        [742, 162, 1, 'Rise'],
+        [54, 270, 0, 'West'],
+        [160, 270, 0, 'Bend'],
+        [275, 270, 0, 'Pine'],
+        [410, 270, 0, 'Lake'],
+        [545, 270, 0, 'Ash'],
+        [660, 270, 0, 'Weir'],
+        [766, 270, 0, 'East'],
+        [78, 378, 1, 'Dale'],
+        [207, 364, 0, 'Hazel'],
+        [337, 379, 0, 'West Ford'],
+        [483, 364, 2, 'Birch'],
+        [613, 379, 0, 'Reed'],
+        [742, 378, 1, 'Hill'],
+        [140, 475, 1, 'Wren'],
+        [270, 480, 2, 'Forge'],
+        [410, 470, 4, 'Low Mill'],
+        [550, 480, 2, 'Lea'],
+        [680, 475, 1, 'Glen'],
+      ]
+      const links = []
+      for (let a = 0; a < sites.length; a++)
+        for (let b = a + 1; b < sites.length; b++) {
+          if (a === 14 || b === 14) continue
+          const [x, y] = sites[a],
+            [u, v] = sites[b]
+          if (Math.hypot(x - u, y - v) < 158) links.push([a, b])
+        }
+      const near = sites.map((_, i) =>
+        links.flatMap(([a, b], e) => (a === i ? [[b, e]] : b === i ? [[a, e]] : [])),
+      )
+      const turns = 12
+      const home = [11, 17]
+      function begin() {
+        const owner = sites.map((_, i) =>
+          [11, 12, 13, 7, 20].includes(i) ? 0 : [17, 16, 15, 21, 8].includes(i) ? 1 : -1,
+        )
+        return {
+          owner,
+          up: sites.map(() => 0),
+          off: links.map(() => 0),
+          cuts: [1, 1],
+          score: [0, 0],
+          t: 0,
+        }
+      }
+      function power(s) {
+        const lit = new Set(home)
+        for (const a of lit)
+          for (const [b, e] of near[a]) {
+            if (s.owner[a] === s.owner[b] && !s.off[e]) lit.add(b)
+          }
+        const rate = [0, 0]
+        for (const i of lit) rate[s.owner[i]] += sites[i][2] + s.up[i]
+        return { lit, rate }
+      }
+      function orders(s, p) {
+        const { lit } = power(s),
+          available = new Set(),
+          targets = new Set(),
+          result = []
+        for (const i of lit)
+          if (s.owner[i] === p) {
+            if (sites[i][2] && !s.up[i]) result.push({ k: 'boost', i })
+            for (const [j] of near[i]) {
+              if (s.owner[j] === -1) available.add(j)
+              if (s.owner[j] === 1 - p) targets.add(j)
+            }
+          }
+        for (const i of available) result.push({ k: 'extend', i })
+        if (s.cuts[p])
+          links.forEach(([a, b], i) => {
+            if (
+              lit.has(a) &&
+              lit.has(b) &&
+              s.owner[a] === 1 - p &&
+              s.owner[b] === 1 - p &&
+              !s.off[i] &&
+              (targets.has(a) || targets.has(b))
+            )
+              result.push({ k: 'cut', i })
+          })
+        if (!result.length) result.push({ k: 'hold', i: -1 })
+        return result
+      }
+      function resolve(s, a, b) {
+        const n = {
+          owner: s.owner.slice(),
+          up: s.up.slice(),
+          off: s.off.slice(),
+          cuts: s.cuts.slice(),
+          score: s.score.slice(),
+          t: s.t + 1,
+        }
+        for (const p of [0, 1]) {
+          const m = p ? b : a
+          if (!m) continue
+          const { k, i } = m
+          if (k === 'extend') n.owner[i] = n.owner[i] === -1 ? p : -2
+          if (k === 'boost') {
+            n.up[i] = 2
+            n.cuts[p] = 1
+          }
+          if (k === 'cut') {
+            n.off[i] = 2
+            n.cuts[p]--
+          }
+        }
+        const { lit, rate } = power(n)
+        n.score = n.score.map((x, p) => x + rate[p])
+        const during = n.off
+        n.off = n.off.map((x) => Math.max(0, x - 1))
+        return { next: n, lit, rate, during }
+      }
+      // Exposure is the most income a single legal cut could interrupt right now.
+      function exposure(s, p) {
+        const base = power(s).rate[p]
+        let loss = 0
+        for (const m of orders(s, 1 - p))
+          if (m.k === 'cut') {
+            const off = s.off.slice()
+            off[m.i] = 1
+            loss = Math.max(loss, base - power({ ...s, off }).rate[p])
+          }
+        return loss
+      }
+      function trial(s, p, m, other = null) {
+        return p === 0 ? resolve(s, m, other) : resolve(s, other, m)
+      }
+      function choices(s, p, style) {
+        const q = 1 - p,
+          remaining = turns - s.t - 1
+        const theirs = orders(s, q)
+          .filter((a) => a.k === 'extend')
+          .map((a) => a.i)
+        // Each rival trades immediate income against future exposure differently.
+        const cautious = [0.05, 0.77, 0.22, 0.4][style]
+        return orders(s, p).map((m) => {
+          const r = trial(s, p, m),
+            n = r.next,
+            y = power(n)
+          const both = m.k === 'extend' && theirs.includes(m.i)
+          const future = Math.min(remaining, 2)
+          const income = r.rate[p] - r.rate[q]
+          const change = y.rate[p] - y.rate[q]
+          const risk = remaining ? exposure(n, p) : 0
+          const threat = remaining ? exposure(n, q) : 0
+          const profile = !remaining
+            ? 0
+            : style === 0 && m.k === 'extend'
+              ? 3
+              : style === 2 && m.k === 'cut' && r.rate[q] < power(s).rate[q]
+                ? 6.4
+                : style === 1 && m.k === 'boost'
+                  ? 3
+                  : 0
+          const access = remaining && both ? sites[m.i][2] * 0.3 : 0
+          const hold = m.k === 'cut' ? Math.min(remaining, 2) : 0
+          const restored = power({ ...n, off: links.map(() => 0) }).rate
+          const ready = m.k === 'boost' && !s.cuts[p] ? 2 : 0
+          const rank =
+            income +
+            (future ? change + ready : 0) +
+            (future > 1 ? restored[p] - restored[q] : 0) +
+            access +
+            profile -
+            hold +
+            Math.min(remaining, 2) *
+              (threat * (style === 2 ? 1 : style === 1 ? 0.45 : 0.4) - risk * cautious)
+          return { m, rank }
+        })
+      }
+      function random(seed) {
+        let a = seed | 0
+        return () => {
+          a = (a + 0x6d2b79f5) | 0
+          let t = Math.imul(a ^ (a >>> 15), 1 | a)
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+        }
+      }
+      function plan(s, p, style, seed) {
+        const rand = random(seed * 2371 + s.t * 419)
+        const list = choices(s, p, style)
+        if (s.t === turns - 1) {
+          const forecast = choices(s, 1 - p, 3)
+          const best = Math.max(...forecast.map((x) => x.rank))
+          for (const item of list) {
+            let total = 0,
+              mass = 0
+            for (const x of forecast) {
+              const w = Math.exp((x.rank - best) / 3)
+              const { rate } = trial(s, p, item.m, x.m)
+              const swing = rate[p] - rate[1 - p]
+              total += w * swing
+              mass += w
+            }
+            item.rank = 0.4 * item.rank + (0.85 * total) / mass
+          }
+        }
+        for (const item of list) item.rank += (rand() - 0.5) * (s.t === turns - 1 ? 0.25 : 4)
+        return list.sort((a, b) => b.rank - a.rank)[0].m
+      }
+    </script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const ink = ['#006658', '#b44322'],
+        color = ['you', 'bot']
+      const styles = ['Prospector', 'Engineer', 'Breaker']
+      const habits = [
+        'Chases new sites, even when a branch is exposed.',
+        'Favors upgrades and avoids exposing a valuable branch.',
+        'Looks for an exposed branch to cut, then boosts to recharge.',
+      ]
+      const point = (i) => sites[i][3],
+        edge = (e) => links[e].map(point).join(' – ')
+      const action = (m) =>
+        m.k === 'cut'
+          ? 'Cut ' + edge(m.i)
+          : m.k === 'extend'
+            ? 'Extend to ' + point(m.i)
+            : m.k === 'boost'
+              ? 'Boost ' + point(m.i)
+              : 'Hold'
+      const same = (a, b) => a && b && a.i === b.i && a.k === b.k
+      const cut = (a, b) => ({ k: 'cut', i: links.findIndex((x) => x.includes(a) && x.includes(b)) })
+      const extend = (i) => ({ k: 'extend', i })
+      const tag = (txt, x, y, size = 13, fill = '#233f36', cls = '', more = '') =>
+        `<text class="${cls}" x="${x}" y="${y}" fill="${fill}" font-family="system-ui" font-size="${size}" font-weight="700" text-anchor="middle" ${more}>${txt}</text>`
+      const path = (d, stroke, width, extra = '') =>
+        `<path d="${d}" stroke="${stroke}" stroke-width="${width}" fill="none" stroke-linecap="round" ${extra}/>`
+      const circle = (x, y, r, fill, stroke = 'none', width = 1, extra = '') =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`
+      function landscape() {
+        const r = random(135)
+        let art = `<defs>
+ <pattern id="grain" width="86" height="89" patternUnits="userSpaceOnUse">
+ ${Array.from({ length: 120 }, () => circle(r() * 86, r() * 89, 0.3 + r() * 0.7, '#876c3d55')).join('')}
+ </pattern>
+ <pattern id="water" width="48" height="14" patternUnits="userSpaceOnUse"><rect width="48" height="14" fill="#93c1bd"/><path d="M1 4h14m-4 6h13m7-6h7" stroke="#d8e4cd" stroke-width="1.4"/></pattern>
+ <linearGradient id="land" x2=".7" y2="1"><stop stop-color="#e2ddbc"/><stop offset=".45" stop-color="#f3e9ca"/><stop offset="1" stop-color="#e4dbb5"/></linearGradient>
+ </defs><rect width="820" height="540" fill="url(#land)"/>`
+        // Nested contours and small evergreen groves on the watershed.
+        for (const [x, y, scale] of [
+          [-25, -35, 165],
+          [125, 348, 75],
+          [710, 194, 90],
+          [845, 585, 195],
+          [866, -50, 167],
+          [12, 603, 179],
+          [480, 566, 88],
+          [334, -36, 96],
+        ]) {
+          for (let i = 10; i > 1; i--) {
+            let d = ''
+            for (let k = 0; k <= 56; k++) {
+              const t = (k / 56) * 2 * Math.PI,
+                rad = scale * (i / 10) * (0.95 + 0.15 * Math.cos(3 * t) + 0.08 * Math.sin(7 * t))
+              d +=
+                (k ? 'L' : 'M') +
+                (x + rad * 1.45 * Math.cos(t)).toFixed(1) +
+                ' ' +
+                (y + rad * Math.sin(t)).toFixed(1)
+            }
+            art += `<path d="${d}Z" fill="#6782540a" stroke="#84916246" stroke-width=".9"/>`
+          }
+        }
+        const river =
+          'M377 -15 Q392 18 365 39 T371 107 Q405 133 400 182 Q396 211 417 238 L394 299 Q425 321 425 361 T448 430 Q473 458 443 491 T448 565'
+        art += path(river, '#80a198', 24) + path(river, 'url(#water)', 20)
+        art +=
+          '<path d="M398 204Q407 230 451 224Q486 222 470 247Q452 259 474 271Q485 299 445 295Q405 291 426 339Q406 308 380 314Q324 317 355 286Q384 271 355 252Q340 233 375 236Q402 240 398 204Z" fill="url(#water)" stroke="#80a198" stroke-width="2"/>'
+        art += `<text x="408" y="275" text-anchor="middle" font-size="16" font-family="Georgia" font-style="italic" fill="#285557">Vale Lake</text>`
+        for (const [x, y, num] of [
+          [28, 85, 19],
+          [799, 425, 22],
+          [42, 437, 14],
+          [755, 53, 17],
+          [217, 234, 6],
+          [607, 313, 6],
+          [316, 14, 6],
+          [473, 522, 6],
+          [131, 325, 6],
+          [702, 213, 7],
+          [180, 486, 4],
+          [625, 64, 5],
+        ]) {
+          for (let i = 0; i < num; i++) {
+            const X = x + (r() - 0.5) * 75,
+              Y = y + (r() - 0.5) * 56,
+              h = 8 + r() * 11
+            art += `<g transform="translate(${X},${Y}) scale(${h / 16})" opacity=".62"><path d="M0 0v5" stroke="#435939" stroke-width="2"/><path d="M-6 0 -2 -6 -5 -6 0 -16 5 -6 2 -6 6 0Z" fill="#63805d"/><path d="M0 0v-16L5 -6 2 -6 6 0Z" fill="#355b4b"/></g>`
+          }
+        }
+        art +=
+          '<rect width="820" height="540" fill="url(#grain)" opacity=".45"/><rect x="7" y="7" width="806" height="526" rx="6" stroke="#63573165" fill="none"/>'
+        art +=
+          '<g transform="translate(49 47)" fill="#304939">' +
+          circle(0, 0, 15, 'none', '#304939', 1) +
+          '<path d="M0 -21 5 -3 18 0 4 3 0 20 -4 3 -18 0 -5 -3Z"/><path d="M0 -15 V12 L-3 0Z" fill="#ece2bf"/></g>' +
+          tag('N', 49, 22, 11)
+        return art
+      }
+      const ground = landscape()
+      function region(i, title, draw) {
+        if (i < 0) return '<g>' + draw + '</g>'
+        return `<g class="hit" role="button" tabindex="0" aria-label="${title}" onclick="pick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(${i})}"><title>${title}</title>${draw}</g>`
+      }
+      function map(s, active, moves, marked = [], ghost = null) {
+        let roads = '',
+          lines = '',
+          pins = '',
+          cuts = ''
+        const markers = []
+        const ends = marked.filter((m) => m.k === 'cut').map((m) => m.i)
+        // Show possible cuts against the draft, never the locked rival order.
+        if (moves.length) {
+          const baseline = resolve(s, ghost, null).rate[0]
+          for (const m of orders(s, 1)) {
+            if (m.k !== 'cut') continue
+            const loss = baseline - resolve(s, ghost, m).rate[0]
+            if (!loss) continue
+            const [[x, y], [u, v]] = links[m.i].map((i) => sites[i])
+            const cx = (x + u) / 2,
+              cy = (y + v) / 2
+            markers.push([cx, cy])
+            cuts +=
+              '<g><title>' +
+              edge(m.i) +
+              ' · ' +
+              loss +
+              ' income at risk</title>' +
+              circle(cx, cy, 15, '#ffcf73', '#614f21', 1.6) +
+              tag('−' + loss, cx, cy + 5, loss > 9 ? 12 : 15, '#3a321b') +
+              '</g>'
+          }
+        }
+        links.forEach(([a, b], e) => {
+          const [x, y] = sites[a],
+            [u, v] = sites[b],
+            d = 'M' + x + ' ' + y + 'L' + u + ' ' + v
+          const p = s.owner[a],
+            wired = p >= 0 && s.owner[b] === p
+          if (s.owner[a] === -2 || s.owner[b] === -2) return
+          if (!wired) {
+            if (
+              ghost?.k === 'extend' &&
+              ((ghost.i === a && s.owner[b] === 0) || (ghost.i === b && p === 0))
+            )
+              lines += path(d, ink[0], 5, 'stroke-dasharray="7 5"')
+            else roads += path(d, '#817d60', 1.8, 'stroke-dasharray="4 5" opacity=".8"')
+            return
+          }
+          const hot = active.has(a) && active.has(b),
+            down = s.off[e],
+            tone = ink[p]
+          lines += path(d, '#fff5d9', 9)
+          if (down) lines += path(d, '#735955', 3, 'stroke-dasharray="5 7"')
+          else
+            lines +=
+              path(d, tone, 6, hot ? '' : 'opacity=".36"') + path(d, '#fff6d5', 1.5, 'opacity=".5"')
+          const idx = moves.findIndex((m) => m.k === 'cut' && m.i === e)
+          if (down || idx !== -1 || ends.includes(e)) {
+            const X = (x + u) / 2,
+              Y = (y + v) / 2,
+              on = ends.includes(e)
+            markers.push([X, Y])
+            let icon = on ? circle(X, Y, 21, '#ffce71', '#182c28', 2) : ''
+            icon += circle(X, Y, 15, down ? '#332f2b' : tone, '#fff8e1', 2, 'class="ring"')
+            icon += tag(down ? '×' + down : '✂', X, Y + (down ? 5 : 6), down ? 14 : 19, '#fff8df')
+            cuts += region(idx, 'Cut ' + edge(e), icon + circle(X, Y, 22, 'transparent'))
+          }
+        })
+        sites.forEach(([x, y, value, name], i) => {
+          if (i === 14) return
+          const p = s.owner[i],
+            idx = moves.findIndex((m) => m.k !== 'cut' && m.i === i)
+          const picked = marked.some((m) => m.i === i && m.k !== 'cut')
+          const dim = p >= 0 && !active.has(i),
+            station = home.includes(i),
+            dark = p === -2
+          const fg = p >= 0 && !dim ? '#fffbea' : '#233f35',
+            fill = dim
+              ? '#b2aea0'
+              : p >= 0
+                ? ink[p]
+                : dark
+                  ? '#ccc4aa'
+                  : value === 4
+                    ? '#ffcf73'
+                    : idx < 0
+                      ? '#e7dfc4'
+                      : '#fffbeb'
+          const stroke = p >= 0 ? ink[p] : idx >= 0 ? '#314a3b' : '#a8a484'
+          let shape = picked ? circle(x, y, 29, '#ffd076', '#203c37', 2.5) : ''
+          if (idx >= 0 && !picked)
+            shape += circle(x, y, 25, 'none', '#42685b', 1.6, 'class="ring" stroke-dasharray="3 3"')
+          if (value === 4 || station)
+            shape += `<rect x="${x - 20}" y="${y - 20}" width="40" height="40" rx="${station ? 6 : 9}" stroke="${stroke}" stroke-width="2.4" fill="${fill}"/>`
+          else if (!value && !dark)
+            shape +=
+              `<path d="M${x} ${y - 17}l17 17-17 17-17-17Z" fill="${fill}" stroke="${stroke}" stroke-width="2.4"/>` +
+              circle(x, y, 4, fg)
+          else shape += circle(x, y, 19, fill, stroke, 2.5)
+          if (station) shape += `<path d="M${x + 4} ${y - 15}l-14 17h9l-3 13 14-18h-9Z" fill="#fff7d9"/>`
+          else if (value || dark) shape += tag(dark ? '×' : value + s.up[i], x, y + 7, 20, fg, 'num')
+          if (s.up[i])
+            shape += circle(x + 16, y - 15, 8, '#ffd17e', stroke, 1.5) + tag('+', x + 16, y - 11, 13)
+          if (dim) shape += circle(x - 16, y - 13, 8, '#383c36') + tag('×', x - 16, y - 9, 13, 'white')
+          // Keep labels clear of cut markers on short diagonal lines.
+          const width = (dark ? 6 : name.length) * 4.5
+          const [tx, ty] = [
+            [x, y + 38],
+            [x, y - 29],
+            [x - width - 28, y + 5],
+            [x + width + 28, y + 5],
+          ].find(
+            ([u, v]) =>
+              u - width > 7 &&
+              u + width < 813 &&
+              !markers.some(([a, b]) => Math.abs(a - u) < width + 22 && Math.abs(b - v + 5) < 28),
+          ) || [x, y + 38]
+          shape += tag(
+            dark ? 'Closed' : name,
+            tx,
+            ty,
+            14,
+            p >= 0 ? ink[p] : '#233d31',
+            'location',
+            'stroke="#eee5c7" stroke-width="5" paint-order="stroke" stroke-linejoin="round"',
+          )
+          pins += region(
+            idx,
+            idx >= 0 ? action(moves[idx]) : name,
+            shape + circle(x, y, 34, 'transparent'),
+          )
+        })
+        $('board').innerHTML = ground + roads + lines + pins + cuts
+      }
+      let state,
+        bot,
+        choice,
+        moves,
+        historyLog,
+        shown,
+        guide = -1,
+        style = 2,
+        seed = 42
+      const scenarios = [
+        [
+          'Push your luck',
+          'Your first line reaches High Mill. Find out what happens if you boost it while Pine is exposed.',
+          extend(26),
+          cut(7, 13),
+          { k: 'boost', i: 2 },
+        ],
+        [
+          'Close the loop',
+          'Same board, same rival cut. Wire the Elm relay to give Alder a second path back to West.',
+          extend(26),
+          cut(7, 13),
+          extend(6),
+        ],
+        [
+          'Beyond the loop',
+          'East cuts between Alder and High Mill instead. Try Elm, then compare it with extending to Ivy. Look for the part of the line each loop protects.',
+          extend(26),
+          cut(2, 7),
+          extend(6),
+        ],
+        [
+          'Meet in the middle',
+          'Both grids reach High Mill. Try to take it on the same round and see which routes survive.',
+          null,
+          extend(2),
+          extend(2),
+        ],
+        [
+          'Turn the tables',
+          'The rival relies on one line to Birch and Low Mill. Break it from West Ford while the rival upgrades.',
+          extend(26),
+          { k: 'boost', i: 26 },
+          cut(15, 21),
+        ],
+      ]
+      function show(id) {
+        $(id).showModal()
+      }
+      function dialogTitle(title) {
+        return `<div class="sectionhead"><h2>${title}</h2><button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>`
+      }
+      function walk(n) {
+        $('walk').innerHTML =
+          dialogTitle('Try a position') +
+          `<div class="btns">${scenarios.map(([t], i) => `<button aria-pressed="${i === n}" onclick="walk(${i})">${t}</button>`).join('')}</div><p>${scenarios[n][1]}</p><p class="small">Starts a practice match with a scripted reveal. This replaces your current match. Keep playing afterward against the selected bot.</p><button class="main" onclick="$('walk').close();restart(${n})">Start position</button>`
+        if (!$('walk').open) show('walk')
+      }
+      function setup() {
+        $('new').innerHTML =
+          dialogTitle('New match') +
+          `<label>Choose one rival<select id="rival" onchange="$('habit').textContent=habits[this.value]">${styles.map((t, i) => `<option value="${i}" ${i === style ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p id="habit">${habits[style]}</p><p class="small">Same valley, fixed payouts. The bot can vary its choices between matches. Replay opening restores the same starting conditions and bot preferences.</p><button class="main" onclick="style=+$('rival').value;seed=1+Math.floor(Math.random()*99999);$('new').close();restart()">Start a new duel</button>`
+        show('new')
+      }
+      function restart(n = -1) {
+        guide = n
+        state = begin()
+        historyLog = []
+        if (n >= 0 && scenarios[n][2]) {
+          const a = extend(2),
+            b = scenarios[n][2],
+            r = resolve(state, a, b)
+          historyLog.push({ a, b, r })
+          state = r.next
+        }
+        prepare()
+      }
+      function prepare() {
+        // Commit before enabling any player input. No draft ever enters plan().
+        bot = guide >= 0 ? scenarios[guide][3] : plan(state, 1, style, seed)
+        moves = orders(state, 0)
+        shown = null
+        choice = moves.length === 1 ? moves[0] : null
+        draw()
+      }
+      function pick(i) {
+        choice = moves[i] || null
+        draw()
+        if (choice)
+          $('announcement').textContent = action(choice) + ' selected. ' + $('preview').textContent
+      }
+      function commit() {
+        if (!choice || shown) return
+        shown = resolve(state, choice, bot)
+        draw()
+        $('announcement').textContent = $('panel').textContent
+      }
+      function compare(idx) {
+        const alt = moves[idx],
+          result = resolve(state, alt, bot)
+        const diff = result.rate[0] - result.rate[1] - shown.rate[0] + shown.rate[1]
+        const sitesOut = sites
+          .map((_, i) => i)
+          .filter((i) => result.next.owner[i] >= 0 && sites[i][2] && !result.lit.has(i))
+        const note =
+          alt.k === 'extend' && same(alt, bot)
+            ? point(alt.i) + ' would close permanently.'
+            : sitesOut.length
+              ? 'Without power · ' + names(sitesOut)
+              : 'All claimed towns would have power.'
+        $('compare').innerHTML =
+          dialogTitle('What if?') +
+          `<p>The rival still plays <b class="bot">${action(bot)}</b>. The match keeps its original result.</p>
+   <div class="callout"><small>Your order · ${action(choice)}</small>${delta(shown.rate)}</div>
+   <label>Compare another order<select onchange="compare(+this.value)">${moves.map((m, i) => `<option value="${i}" ${idx === i ? 'selected' : ''}>${action(m)}</option>`).join('')}</select></label>
+   <div class="callout"><small>Alternative payout</small>${delta(result.rate)}<p>${note}</p></div>
+   <p class="risk">${diff ? 'Your margin this round would be ' + Math.abs(diff) + ' point' + (Math.abs(diff) === 1 ? '' : 's') + (diff > 0 ? ' better.' : ' worse.') : 'Same margin this round.'}</p>
+   <p class="small">Next round’s position can differ even if the points are the same. This comparison covers one round.</p>
+   <button class="main" onclick="$('compare').close()">Back to the match</button>`
+        if (!$('compare').open) show('compare')
+      }
+      function advance() {
+        historyLog.push({ a: choice, b: bot, r: shown })
+        state = shown.next
+        guide = -1
+        prepare()
+      }
+      function tally(s, rate) {
+        const company = (p) =>
+          `<div class="company ${p ? 'r bot' : 'you'}"><strong>${s.score[p]}</strong><div><div class="who">${p ? styles[style] + ' · Bot' : 'You · West'}</div><div class="small">+${rate[p]} ${shown ? 'scored' : 'income'} <span class="${color[p]}">${s.cuts[p] ? '⚡ Charged' : '· No charge'}</span></div></div></div>`
+        $('score').innerHTML =
+          company(0) +
+          `<div class="mid"><div class="eyebrow">Round ${state.t + 1} / ${turns}</div><div class="meter">${Array.from({ length: turns }, (_, i) => `<i class="${i < s.t ? 'past' : i === s.t && !shown ? 'now' : ''}"></i>`).join('')}</div></div>` +
+          company(1)
+      }
+      function delta(rate) {
+        return `<div class="row delta"><span class="you">You +${rate[0]}</span><span class="bot">Rival +${rate[1]}</span></div>`
+      }
+      const names = (xs) => xs.map(point).join(', ')
+      function preview() {
+        const { k, i } = choice
+        const solo = resolve(state, choice, null)
+        const replies = orders(state, 1).map((m) => ({ m, r: resolve(state, choice, m) }))
+        const worst = replies.sort((a, b) => a.r.rate[0] - b.r.rate[0])[0]
+        const contested = k === 'extend' && replies.some((x) => same(x.m, choice))
+        const bonus = sites[i]?.[2] || 0
+        let desc = ''
+        if (k === 'extend') {
+          const count = near[i].filter(([a]) => state.owner[a] === 0).length
+          desc = bonus
+            ? 'Connect this site for +' + bonus + ' each round.'
+            : 'This relay earns no points.'
+          desc += count > 1 ? ' It joins ' + count + ' of your sites.' : ' It adds a new branch.'
+        }
+        if (k === 'boost')
+          desc =
+            'Add 2 income permanently.' +
+            (state.cuts[0] ? ' Your charge stays full.' : ' Your cut recharges.')
+        if (k === 'hold') desc = 'No other order is available. Your lit towns still pay.'
+        if (k === 'cut') {
+          const loss = [...power(state).lit].filter((a) => !solo.lit.has(a) && sites[a][2])
+          desc = loss.length
+            ? 'Spend your charge. Without a detour, ' + names(loss) + ' will lose power.'
+            : 'A second route or an empty relay makes this cut worth zero points right now.'
+        }
+        const swing = solo.rate[0] - worst.r.rate[0]
+        let warning =
+          swing > 0
+            ? `“${action(worst.m)}” would drop your income to +${worst.r.rate[0]}.`
+            : 'No single rival order can lower your payout this round.'
+        if (contested && !same(worst.m, choice)) warning += ' A matching claim closes the site.'
+        if (same(worst.m, choice) && contested)
+          warning =
+            'A matching claim closes this site for both of you. You would score +' +
+            worst.r.rate[0] +
+            '.'
+        if (k === 'cut') {
+          const bypass = replies.find(
+            (x) =>
+              x.m.k === 'extend' &&
+              x.r.lit.size &&
+              power(state).rate[1] > solo.rate[1] &&
+              [...power(state).lit].every((a) => state.owner[a] !== 1 || x.r.lit.has(a)),
+          )
+          if (bypass)
+            warning = 'The rival could connect ' + point(bypass.m.i) + ' to keep the whole branch lit.'
+        }
+        const ranges = [0, 1].map((p) => {
+          const pay = replies.map((x) => x.r.rate[p])
+          const lo = Math.min(...pay),
+            hi = Math.max(...pay)
+          return lo === hi ? String(lo) : lo + '–' + hi
+        })
+        return `<h3>${action(choice)}</h3><p>${desc}</p><div class="callout"><small>Possible income this round</small>${delta(ranges)}</div><p class="risk">${warning}</p>`
+      }
+      function planning() {
+        const opening = `<h2>Issue one order</h2><p>Outscore the bot in 12 rounds. Each lit town pays its number every round.</p>
+ <div class="list">
+ <div class="how"><b>＋</b><span><b>Extend</b> to a dotted site. Join two paths to make a loop.</span></div>
+ <div class="how"><b>↑</b><span><b>Boost</b> a lit teal town for +2 income and a full charge.</span></div>
+ <div class="how"><b>✂</b><span><b>Cut</b> a marked orange line for two rounds. ${state.cuts[0] ? 'Costs one charge.' : 'Boost to recharge.'}</span></div>
+ </div>`
+        const picklist = `<label class="small" for="order">Choose on the map or from this list</label><select id="order" onchange="pick(+this.value)"><option value="-1">Select an order…</option>${moves.map((m, i) => `<option value="${i}" ${same(choice, m) ? 'selected' : ''}>${action(m)}</option>`).join('')}</select>`
+        return `<div class="row"><span class="eyebrow">Planning</span><span class="badge">Rival locked in</span></div>
+ <div id="preview">${choice ? preview() : opening}</div>
+ <div id="actions">${picklist}<button class="main" id="commit" ${choice ? '' : 'disabled'} onclick="commit()">Lock in &amp; reveal →</button></div>
+ <div class="sep"></div><p class="small"><b class="bot">${guide >= 0 ? 'Guided position' : styles[style]}</b> · ${guide >= 0 ? 'This order is scripted.' : habits[style]}</p>`
+      }
+      function reveal() {
+        const end = shown.next.t === turns,
+          [you, them] = shown.next.score
+        const title = end
+          ? you === them
+            ? 'A draw'
+            : you > them
+              ? 'You win'
+              : 'Rival wins'
+          : 'Orders revealed'
+        const clash = choice.k === 'extend' && same(choice, bot)
+        const dark = [0, 1].map((p) =>
+          sites
+            .map((_, i) => i)
+            .filter((i) => shown.next.owner[i] === p && !shown.lit.has(i) && sites[i][2]),
+        )
+        let why = clash
+          ? '<p class="risk">Both claimed ' +
+            point(choice.i) +
+            '. The site is closed for the rest of the match.</p>'
+          : ''
+        for (const [p, m] of [choice, bot].entries()) {
+          if (m.k === 'cut') {
+            const alone = trial(state, p, m)
+            const blocked = [...power(state).lit].filter(
+              (i) => state.owner[i] === 1 - p && !alone.lit.has(i) && sites[i][2],
+            )
+            const saved = blocked.filter((i) => shown.lit.has(i))
+            if (saved.length)
+              why +=
+                '<p class="risk">A new path kept ' +
+                saved.map(point).join(' and ') +
+                ' lit despite the cut.</p>'
+            else if (!blocked.length && !dark[1 - p].length)
+              why += '<p>The cut cost a charge and left the targeted towns connected.</p>'
+          }
+          if (dark[p].length)
+            why += `<p><b class="${color[p]}">Dark · </b>${names(dark[p])} lost ${dark[p].reduce((n, i) => n + sites[i][2] + shown.next.up[i], 0)} income this round.</p>`
+        }
+        if (!why) why = '<p>All claimed towns paid. Each new connection or upgrade is included.</p>'
+        const comeback = shown.during.some((x) => x === 1)
+        return `<div class="eyebrow">${end ? 'Final score · ' + you + ' to ' + them : 'Round ' + shown.next.t}</div><h2>${title}</h2>
+ <p><b class="you">You</b> · ${action(choice)}</p><p><b class="bot">Rival</b> · ${action(bot)}</p>
+ <div class="callout"><small>Earned this round</small>${delta(shown.rate)}</div>${why}
+ ${!end && shown.during.some(Boolean) ? '<p class="small">×2 means out this round and next.' + (comeback ? ' ×1 returns next round.' : '') + '</p>' : ''}
+ <button class="main" onclick="${end ? 'setup()' : 'advance()'}">${end ? 'New match' : 'Next round →'}</button>
+ ${moves.length > 1 ? `<button onclick="compare(${moves.findIndex((m) => !same(m, choice))})">Compare another order</button>` : ''}`
+      }
+      function draw() {
+        const current = shown ? { ...shown.next, off: shown.during } : state
+        const flow = shown || power(state)
+        tally(current, flow.rate)
+        map(
+          current,
+          flow.lit,
+          shown ? [] : moves,
+          shown ? [choice, bot] : choice ? [choice] : [],
+          shown ? null : choice,
+        )
+        $('panel').innerHTML = shown ? reveal() : planning()
+        $('lesson').innerHTML = ''
+        if (guide >= 0) {
+          const [title, desc, , , move] = scenarios[guide]
+          $('lesson').innerHTML =
+            `<div class="eyebrow">Practice · ${title}</div>${desc}<br>` +
+            (shown
+              ? `<button onclick="walk(${(guide + 1) % scenarios.length})">Next position</button>`
+              : `<button onclick="pick(${moves.findIndex((m) => same(m, move))})">1 · ${action(move)}</button><button ${same(choice, move) ? '' : 'disabled'} onclick="commit()">2 · Reveal</button>`) +
+            '<button onclick="restart()">Leave practice</button>'
+        }
+        const entries = shown ? historyLog.concat({ a: choice, b: bot, r: shown }) : historyLog
+        $('logtitle').textContent = 'Round log · ' + entries.length + ' of ' + turns
+        $('log').innerHTML =
+          entries
+            .slice()
+            .reverse()
+            .map(
+              ({ a, b, r }) =>
+                `<div class="entry"><span>#${r.next.t}</span><span class="you">${action(a)} (+${r.rate[0]})</span><span class="bot">${action(b)} (+${r.rate[1]})</span><span>${r.next.score.join(' – ')}</span></div>`,
+            )
+            .join('') || 'Orders will appear here after the first reveal.'
+        $('seed').textContent = 'Copper Vale · ' + styles[style] + ' · Match ' + seed
+      }
+      restart()
+    </script>
+  </body>
+</html>

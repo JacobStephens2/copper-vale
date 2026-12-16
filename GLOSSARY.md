@@ -1,0 +1,37 @@
+# Tradeoffs
+
+Two rivals compete by committing scarce resources. Each player can read what the other has put at stake and change plans during the match.
+
+## Language
+
+**Strategy**<br>
+A plan that guides several decisions and gives the rival something to exploit. Two players following the same strategy can make different moves.
+
+**Commitment**<br>
+A choice that closes off another opportunity long enough for the rival to take advantage.
+
+**Tell**<br>
+Public evidence of a **Commitment** that the rival can still act on.
+
+**Counterplay**<br>
+A response that reduces the advantage of a rival’s **Strategy** at a cost to the player making it.
+
+**Risk**<br>
+Exposure to a worse outcome that a player accepts for a chance at a better one. The uncertainty can come from the rival’s decision alone.
+
+## Copper Vale
+
+**Order**<br>
+One company's hidden choice for the round. Both companies reveal together before income is counted.
+
+**Lit**<br>
+A site is lit when it has an uninterrupted path along its company's lines to its generator. A dark site remains claimed.
+
+**Relay**<br>
+A site that can carry power but earns no income of its own.
+
+**Loop**<br>
+A second path that keeps a site **Lit** when a line on the original path breaks.
+
+**Charge**<br>
+The capacity to cut one rival line. A company can hold one charge and recover it by boosting a town or mill.
