@@ -1,5 +1,7 @@
 # Can position create a strategy triangle?
 
+These results cover the original 12-round game. To reproduce the positions, choose **New match → Simultaneous rounds · Open map**. The real-time game has different timing, visibility and bot decisions. Its balance is still open.
+
 **Provisional verdict.** Three different bots each won more often against one rival and lost more often against another. The smallest advantage was 113 games out of 2,000. That is enough to warrant playing this map by hand. A person may find a plan that beats all three.
 
 [Open Copper Vale](../../copper-vale.prototype.html) on the local branch `prototype/copper-vale`. The relevant rules and bot decisions are in the first script in that file. Human playtesting is still open.

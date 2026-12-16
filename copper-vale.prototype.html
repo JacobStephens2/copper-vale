@@ -28,12 +28,16 @@
         font:
           15px/1.48 system-ui,
           sans-serif;
-        min-height: 100vh;
+        min-height: 100dvh;
       }
       main {
-        width: min(1200px, 95%);
-        margin: 0 auto;
-        padding: 20px 0 28px;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(6px, 1.25dvh, 15px);
+        width: min(96%, max(940px, 152dvh + 86px), 1480px);
+        height: min(100dvh, 1070px);
+        margin: auto;
+        padding-block: clamp(6px, 1.5dvh, 18px);
       }
       h1,
       h2,
@@ -50,7 +54,7 @@
         letter-spacing: -0.03em;
       }
       h1 {
-        font-size: clamp(34px, 4vw, 50px);
+        font-size: clamp(30px, 5dvh, 48px);
       }
       h3 {
         font-size: 24px;
@@ -137,7 +141,7 @@
         align-self: center;
       }
       .intro {
-        margin: 5px 0 13px;
+        display: none;
         font-size: 14px;
       }
       .scoreboard {
@@ -146,8 +150,7 @@
         align-items: center;
         gap: 20px;
         border-block: 1px solid var(--seam);
-        padding: 12px 0;
-        margin-bottom: 16px;
+        padding: clamp(4px, 0.9dvh, 12px) 0;
       }
       .company {
         display: flex;
@@ -195,14 +198,22 @@
         outline: 1px solid var(--sun);
       }
       .play {
+        flex: 1;
+        min-height: 0;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 320px;
-        gap: 18px;
-        align-items: start;
+        grid-template-columns: minmax(0, 1fr) clamp(304px, 28%, 390px);
+        grid-template-rows: minmax(0, 1fr);
+        gap: clamp(10px, 1.3vw, 18px);
+      }
+      .map-frame {
+        container-type: size;
+        display: grid;
+        place-items: center;
       }
       #board {
         display: block;
-        width: 100%;
+        width: min(100%, 151.85cqh);
+        aspect-ratio: 820 / 540;
         border-radius: 9px;
         box-shadow: 0 5px 18px #07151744;
         background: #eae3c9;
@@ -225,9 +236,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 10px 20px;
+        gap: 4px clamp(7px, 1.4vw, 20px);
         flex-wrap: wrap;
-        margin-top: 11px;
         font-size: 13px;
         color: var(--muted);
       }
@@ -252,10 +262,14 @@
         color: white;
       }
       aside {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        padding: clamp(12px, 2dvh, 22px);
         background: #193537;
         border: 1px solid #3e5958;
         border-radius: 9px;
-        padding: 19px;
+
         box-shadow: 0 5px 18px #07151725;
       }
       aside h2 {
@@ -344,25 +358,65 @@
       .risk {
         color: #ffcf85;
       }
-      #legendtext {
-        margin-top: 10px;
-      }
-      #actions {
-        margin-top: 15px;
-      }
-      #actions button + .small {
-        display: block;
-        text-align: center;
-        margin-top: 8px;
-      }
-      details {
-        border-top: 1px solid var(--seam);
-        margin-top: 18px;
+      #actions,
+      .panel-buttons {
+        margin-top: auto;
         padding-top: 12px;
       }
-      summary {
-        cursor: pointer;
-        font-weight: 650;
+      .panel-buttons button:first-child {
+        margin-top: 0;
+      }
+      .tools,
+      .steps {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .tools button,
+      .steps button {
+        padding: 6px 11px;
+        font-size: 13px;
+      }
+      .tools button {
+        white-space: nowrap;
+      }
+      #book,
+      #rules {
+        width: min(740px, 95%);
+      }
+      #book .small {
+        margin-top: 6px;
+      }
+      nav button {
+        font-size: 14px;
+        padding: 8px 12px;
+      }
+      nav button.tour {
+        color: var(--sun);
+        border-color: #947b4e;
+      }
+      .audio {
+        display: flex;
+        gap: 5px;
+      }
+      .audio button {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        color: var(--you);
+      }
+      .audio button[aria-pressed='false'] {
+        color: var(--muted);
+      }
+      .audio button[aria-pressed='true'] .slash {
+        display: none;
+      }
+      .audio svg {
+        width: 20px;
+        height: 20px;
       }
       #log {
         display: grid;
@@ -412,155 +466,641 @@
         padding: 7px 11px;
       }
       #lesson {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
         border-left: 3px solid var(--sun);
-        padding: 10px 14px;
-        margin-bottom: 12px;
+        padding: 6px 12px;
         background: #1d3a39;
+        font-size: 13px;
       }
       #lesson:empty {
         display: none;
       }
-      #lesson button {
-        margin: 4px 6px 4px 0;
-        font-size: 14px;
+      .steps {
+        flex-shrink: 0;
       }
       footer {
-        font-size: 13px;
         color: var(--muted);
-        margin-top: 20px;
       }
-      @media (max-width: 1010px) {
-        .play {
-          grid-template-columns: minmax(0, 1fr) 284px;
-          gap: 12px;
+      @media (min-height: 860px) and (min-width: 940px) {
+        .intro {
+          display: block;
+        }
+      }
+      @media (max-width: 1060px), (max-height: 710px) {
+        .tag {
+          display: none;
+        }
+        .brand svg {
+          width: 32px;
+          height: 34px;
+        }
+        nav button {
+          padding: 7px 9px;
+          font-size: 13px;
         }
         aside {
-          padding: 14px;
+          padding: 12px;
+          line-height: 1.36;
         }
-        .company {
+        aside h2,
+        aside h3 {
+          margin: 5px 0 8px;
+          font-size: 24px;
+        }
+        aside button,
+        aside button.main,
+        aside select {
+          padding: 9px;
+        }
+        aside p + p,
+        aside button {
+          margin-top: 7px;
+        }
+        .list {
+          margin-top: 8px;
           gap: 8px;
+        }
+        .callout,
+        .sep {
+          margin: 8px 0;
+        }
+        .callout {
+          padding: 8px;
+        }
+        .how {
+          gap: 7px;
+        }
+        .legend {
+          font-size: 12px;
+          gap: 6px 9px;
+        }
+        .legend b {
+          margin: 0;
+        }
+        #actions {
+          padding-top: 6px;
         }
         .scoreboard {
           grid-template-columns: 1fr 110px 1fr;
-          gap: 9px;
-        }
-      }
-      @media (max-width: 830px) {
-        .play {
-          grid-template-columns: 100%;
-        }
-        .head {
-          flex-wrap: wrap;
           gap: 8px;
+          line-height: 1.3;
         }
-        main {
-          padding-top: 12px;
-        }
-        .scoreboard {
-          grid-template-columns: 1fr 95px 1fr;
-          gap: 5px;
-        }
-        .btns button {
-          font-size: 13px;
-          padding: 7px 10px;
+        .company {
+          gap: 9px;
         }
         .company .who {
           font-size: 14px;
         }
         .company strong {
-          font-size: 29px;
+          font-size: 31px;
         }
-        .legend {
-          margin-top: 7px;
-          gap: 7px 14px;
+        dialog {
+          padding: 16px;
         }
-        .entry {
-          grid-template-columns: 35px 1fr 1fr 55px;
-          font-size: 13px;
+        dialog p,
+        dialog label,
+        dialog .btns {
+          margin-top: 9px;
         }
-        aside .list {
-          grid-template-columns: repeat(3, 1fr);
-        }
-        aside h2 {
-          margin: 4px 0 8px;
+        #lesson span {
+          display: none;
         }
       }
-      @media (max-width: 570px) {
-        .brand svg {
-          width: 31px;
-          height: 34px;
+      @media (max-height: 640px), (max-width: 920px) {
+        .play {
+          grid-template-columns: minmax(0, 1fr) 290px;
+        }
+        .btns {
+          gap: 5px;
         }
         .brand {
-          gap: 9px;
+          gap: 5px;
         }
-        .intro {
+        h1 {
+          font-size: 26px;
+        }
+        .audio button {
+          width: 32px;
+          height: 33px;
+        }
+        nav button {
+          padding: 6px 7px;
           font-size: 13px;
-          margin-bottom: 9px;
         }
-        .scoreboard .small {
-          font-size: 11px;
+        .legend span:last-child,
+        #preview h2 + p,
+        #actions label,
+        .sep,
+        .sep + p {
+          display: none;
+        }
+        aside {
+          padding: 10px;
+        }
+        aside p,
+        .how {
+          font-size: 13px;
+        }
+        aside h2,
+        aside h3 {
+          font-size: 21px;
+        }
+        #actions select {
+          margin-top: 0;
+        }
+        .tools button,
+        .steps button {
+          padding: 4px 7px;
+          font-size: 12px;
+        }
+        dialog {
+          font-size: 14px;
+          line-height: 1.35;
+        }
+        #log {
+          gap: 3px;
+        }
+        .entry {
+          padding: 5px;
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 780px), (max-height: 520px) {
+        .head {
+          flex-wrap: wrap;
+          gap: 6px;
+          justify-content: space-around;
+        }
+        .btns {
+          justify-content: center;
+        }
+        .legend {
+          display: none;
+        }
+        footer .tools {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .entry {
+          grid-template-columns: 30px 1fr 1fr 64px;
+          font-size: 12px;
+        }
+        .how > b:first-child {
+          display: none;
+        }
+        .list {
+          gap: 4px;
+        }
+        .how,
+        aside p {
+          font-size: 13px;
+        }
+        .company strong {
+          font-size: 24px;
+        }
+        aside .main,
+        aside button {
+          font-size: 13px;
+        }
+        .callout {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 5px;
+        }
+        .delta {
+          font-size: 16px;
+          gap: 8px;
+          white-space: nowrap;
+        }
+        .callout small {
+          font-size: 12px;
+        }
+        .callout {
+          padding: 5px 7px;
         }
         .scoreboard {
+          padding: 4px 0;
+          gap: 4px;
           grid-template-columns: 1fr 76px 1fr;
-          padding: 8px 0;
-          margin-bottom: 10px;
         }
-        .eyebrow {
-          font-size: 10px;
-          letter-spacing: 0.1em;
-        }
-        .scoreboard .meter {
+        .meter {
           gap: 2px;
+          margin-top: 4px;
         }
         .scoreboard .eyebrow {
           font-size: 9px;
           letter-spacing: 0.02em;
           white-space: nowrap;
         }
-        .company {
-          gap: 6px;
-          align-items: start;
-        }
-        .company strong {
-          font-size: 24px;
-        }
         .company .who {
           font-size: 12px;
         }
-        .company .small span {
-          display: block;
-        }
-        .btns {
+        .company {
           gap: 6px;
         }
-        .legend {
+        .company .small {
           font-size: 11px;
-          gap: 4px 10px;
         }
-        .legend b {
-          margin-right: 0;
+        #lesson {
+          padding: 4px;
+          font-size: 12px;
+          flex-wrap: wrap;
+          gap: 3px;
         }
-        aside .list {
-          grid-template-columns: 1fr;
-          gap: 5px;
+        .steps {
+          flex-wrap: wrap;
+          flex-shrink: 1;
         }
-        aside .how {
-          font-size: 13px;
-        }
-        .tag {
-          font-size: 9px;
-        }
-        aside h2 {
-          font-size: 24px;
+        .steps button {
+          font-size: 11px;
+          padding: 4px;
         }
         #board .location {
-          font-size: 18px;
+          font-size: 17px;
         }
         #board .num {
-          font-size: 23px;
+          font-size: 22px;
+        }
+      }
+      @media (max-width: 780px) and (orientation: portrait), (max-width: 650px) {
+        main {
+          gap: 6px;
+          padding-block: 6px;
+        }
+        .head {
+          justify-content: space-between;
+        }
+        .btns {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .audio {
+          position: absolute;
+          right: 2%;
+          top: 6px;
+        }
+        nav button {
+          font-size: 12px;
+          padding: 6px;
+        }
+        .scoreboard .small span {
+          display: block;
+        }
+        .play {
+          grid-template-columns: 100%;
+          grid-template-rows: minmax(0, 1fr) auto;
+          gap: 6px;
+        }
+        .map-frame {
+          min-height: 160px;
+        }
+        #actions,
+        .panel-buttons {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding-top: 8px;
+        }
+        #actions select {
+          min-width: 0;
+          flex: 1;
+          font-size: 13px;
+          padding: 8px 3px;
+        }
+        .panel-buttons button,
+        #actions button {
+          margin: 0;
+          padding: 9px 5px;
+          flex: 1;
+        }
+        #actions button {
+          flex: 0 0 auto;
+          width: auto;
         }
         .btns button {
-          padding: 6px 8px;
+          flex: 1;
+          white-space: nowrap;
+        }
+        aside .row .eyebrow {
+          font-size: 10px;
+        }
+        .callout small {
+          max-width: 42%;
+        }
+        .entry {
+          overflow-wrap: anywhere;
+        }
+      }
+      @media (max-height: 540px) {
+        .play {
+          gap: 6px;
+        }
+        .company .small span {
+          display: inline;
+        }
+        .list,
+        #preview h2 + p {
+          display: none;
+        }
+        .company strong {
+          font-size: 22px;
+        }
+        .head {
+          justify-content: space-between;
+        }
+        .scoreboard {
+          padding: 1px 0;
+        }
+        aside p,
+        aside .how,
+        .panel-buttons button,
+        #actions button,
+        #actions select {
+          font-size: 12px;
+        }
+        aside p + p {
+          margin-top: 3px;
+        }
+        aside button,
+        aside button.main,
+        aside select {
+          padding: 6px;
+        }
+        aside h2,
+        aside h3 {
+          font-size: 18px;
+          margin: 2px 0 4px;
+        }
+        .panel-buttons {
+          padding-top: 4px;
+        }
+      }
+      .map-frame {
+        grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      }
+      #board {
+        min-width: 0;
+        height: auto;
+      }
+      .track {
+        width: 100%;
+        height: 5px;
+        margin-top: 7px;
+        background: #365456;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        background: var(--sun);
+      }
+      #crewbar {
+        background: var(--you);
+      }
+      #clock,
+      #busy {
+        color: var(--sun);
+        font: 700 20px/1.1 system-ui;
+        font-variant-numeric: tabular-nums;
+      }
+      #busy {
+        font-size: 16px;
+      }
+      .intel {
+        padding: 12px 0;
+        margin: 12px 0;
+        border-top: 1px solid var(--seam);
+      }
+      .teacher {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .teacher h3 {
+        margin: 3px 0;
+      }
+      .teacher .eyebrow {
+        font-size: 10px;
+      }
+      .nell {
+        width: clamp(62px, 10dvh, 94px);
+        flex-shrink: 0;
+      }
+      aside .speech {
+        position: relative;
+        background: #ffefcb;
+        color: #243933;
+        border-radius: 10px;
+        padding: 15px;
+        font-size: 16px;
+        margin: 18px 0 12px;
+      }
+      .speech:before {
+        content: '';
+        position: absolute;
+        top: -10px;
+        left: 24px;
+        border-inline: 10px solid transparent;
+        border-bottom: 11px solid #ffefcb;
+      }
+      .lesson-note {
+        color: #d8dfcf;
+        font-size: 14px;
+      }
+      #liveRules {
+        width: min(685px, 95%);
+      }
+      #liveRules b {
+        color: var(--sun);
+      }
+      @media (max-height: 710px), (max-width: 930px) {
+        aside .speech {
+          padding: 10px;
+          margin: 12px 0 8px;
+          font-size: 14px;
+        }
+        .lesson-note {
+          font-size: 13px;
+        }
+        .nell {
+          width: 60px;
+        }
+        .intel {
+          margin: 6px 0;
+          padding: 5px 0;
+        }
+      }
+      @media (max-width: 780px), (max-height: 540px) {
+        #clock {
+          font-size: 16px;
+        }
+        #panel .callout:has(.track) {
+          display: block;
+        }
+        .nell {
+          width: 50px;
+        }
+        .teacher {
+          gap: 8px;
+        }
+        .teacher h3 {
+          font-size: 19px;
+          margin: 0;
+        }
+        .teacher small {
+          font-size: 12px;
+        }
+        .lesson-note {
+          font-size: 12px;
+        }
+        .intel {
+          margin: 3px 0;
+        }
+        aside .speech {
+          font-size: 13px;
+          padding: 8px;
+        }
+      }
+      @media (max-height: 540px) and (orientation: landscape) {
+        .teacher .eyebrow,
+        .lesson-note:not(:has(#busy)) {
+          display: none;
+        }
+        .nell {
+          width: 38px;
+        }
+        aside .speech {
+          font-size: 12px;
+          margin-bottom: 3px;
+        }
+        .panel-buttons {
+          display: flex;
+          gap: 4px;
+        }
+        .panel-buttons button {
+          margin-top: 0;
+        }
+      }
+      #logPages {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #logPages:empty {
+        display: none;
+      }
+      .target-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: beckon 1.7s infinite ease-in-out;
+      }
+      @keyframes beckon {
+        50% {
+          transform: scale(1.15);
+          opacity: 0.45;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .target-ring {
+          animation: none;
+        }
+      }
+      @media (max-width: 780px) and (orientation: portrait), (max-width: 650px) {
+        #panel:has(#actions) .list {
+          display: none;
+        }
+        #panel:has(.intel) h2 {
+          margin-bottom: 2px;
+        }
+        #panel:has(.intel) .callout {
+          margin: 4px 0;
+        }
+        #panel:has(.intel) p + p {
+          margin-top: 3px;
+        }
+        #panel:has(.intel) .eyebrow {
+          display: none;
+        }
+        #panel .how > b:first-child {
+          display: none;
+        }
+        #panel:has(.intro-actions) {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+        }
+        #panel:has(.intro-actions) > :is(.eyebrow, h2, p) {
+          grid-column: 1/-1;
+          margin: 0;
+        }
+        #panel .intro-actions {
+          padding: 0;
+          display: contents;
+        }
+        #panel .intro-actions button,
+        #panel .intro-actions + button {
+          width: auto;
+          margin: 0;
+          font-size: 13px;
+          padding: 8px 2px;
+        }
+        .map-frame {
+          min-height: 0;
+        }
+      }
+      @media (max-height: 460px) and (orientation: landscape) {
+        aside {
+          padding: 6px;
+        }
+        #panel:has(.intel) .eyebrow,
+        #panel:has(.panel-buttons) > .eyebrow {
+          display: none;
+        }
+        .intel {
+          padding: 2px 0;
+        }
+        .callout {
+          margin: 3px 0;
+        }
+        .panel-buttons button {
+          line-height: 1.1;
+        }
+        .teacher {
+          gap: 5px;
+        }
+        .lesson-note {
+          line-height: 1.1;
+        }
+      }
+      @media (max-height: 550px), (max-width: 650px) {
+        #rules,
+        #liveRules {
+          padding: 12px;
+          font-size: 13px;
+          line-height: 1.3;
+        }
+        #rules p,
+        #liveRules p {
+          margin: 6px 0 0;
+        }
+        #rules .main,
+        #liveRules .main {
+          margin-top: 10px;
+          padding: 9px;
+        }
+        dialog h2 {
+          font-size: 23px;
+        }
+      }
+      @media (max-height: 460px) and (orientation: landscape) {
+        #rules,
+        #liveRules {
+          width: 96%;
         }
       }
     </style>
@@ -585,8 +1125,54 @@
           <span class="tag">Prototype</span>
         </div>
         <nav class="btns">
-          <button onclick="show('rules')">How to play</button
-          ><button onclick="walk(0)">Try a position</button><button onclick="setup()">New match</button>
+          <div class="audio">
+            <button
+              id="music"
+              aria-label="Music"
+              aria-pressed="true"
+              title="Mute music"
+              onclick="sound.toggle('music')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8 18V6l12-3v13M8 10l12-3" />
+                <ellipse cx="5.5" cy="18.5" rx="2.5" ry="2" fill="currentColor" />
+                <ellipse cx="17.5" cy="16" rx="2.5" ry="2" fill="currentColor" />
+                <path class="slash" d="M2 2l20 20" stroke="var(--bot)" stroke-width="2.8" />
+              </svg>
+            </button>
+            <button
+              id="effects"
+              aria-label="Sound effects"
+              aria-pressed="true"
+              title="Mute sound effects"
+              onclick="sound.toggle('effects')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+                <path class="slash" d="M2 2l20 20" stroke="var(--bot)" stroke-width="2.8" />
+              </svg>
+            </button>
+          </div>
+          <button class="tour" id="tour" onclick="toggleTour()">Tutorial</button>
+          <button onclick="show(live ? 'liveRules' : 'rules')">How to play</button
+          ><button id="positions" onclick="walk(0)">Try a position</button
+          ><button onclick="setup()">New match</button>
         </nav>
       </header>
       <p class="intro">
@@ -595,27 +1181,26 @@
       <div id="score" class="scoreboard"></div>
       <div id="lesson"></div>
       <section class="play">
-        <div>
+        <div class="map-frame">
           <svg
             id="board"
             viewBox="0 0 820 540"
             role="group"
             aria-label="Map of Copper Vale. Pick a site or a marked rival line."
           ></svg>
-          <div class="legend">
-            <span><b>2</b> Town income</span><span><b class="mill">4</b> Mill</span
-            ><span><b>◇</b> Relay · 0</span><span><b class="slash">✂</b> Cut here</span
-            ><span><b class="mill">−2</b> Income at risk</span><span>┄ Route</span>
-          </div>
         </div>
         <aside id="panel" aria-label="Orders"></aside>
       </section>
-      <details id="book">
-        <summary id="logtitle">Round log</summary>
-        <div id="log"></div>
-      </details>
       <footer class="row">
-        <span id="seed"></span><button class="mini" onclick="restart()">Replay opening</button>
+        <div class="legend">
+          <span><b>2</b> Town income</span><span><b class="mill">4</b> Mill</span
+          ><span><b>◇</b> Relay · 0</span><span><b class="slash">✂</b> Cut here</span
+          ><span id="key"><b class="mill">−2</b> Income at risk</span><span>┄ Route</span>
+        </div>
+        <div class="tools">
+          <button id="logtitle" onclick="show('book')">Round log</button>
+          <button id="replay" onclick="restart()">Replay opening</button>
+        </div>
       </footer>
       <div
         role="status"
@@ -623,43 +1208,82 @@
         style="position: absolute; clip-path: inset(100%); height: 1px; width: 1px; overflow: hidden"
       ></div>
     </main>
+    <dialog id="book">
+      <div class="sectionhead">
+        <h2 id="bookTitle">Round log</h2>
+        <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <div class="small" id="seed"></div>
+      <div id="log"></div>
+      <div id="logPages"></div>
+    </dialog>
+    <dialog id="liveRules">
+      <div class="sectionhead">
+        <h2>Real time · Fog of war</h2>
+        <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <p>
+        Outscore East in 100 seconds. Towns and mills with a path to your generator pay their number each
+        second. Diamonds carry power.
+      </p>
+      <p>
+        <b>Extend · 6s</b> Claim a dotted site and link your neighbors. First to finish wins it. A tie
+        closes the site.
+      </p>
+      <p>
+        <b>Scout · 3s</b> Lit sites reveal their neighbors. Scout a question mark for 22 seconds of sight
+        there and one step beyond.
+      </p>
+      <p>
+        <b>Cut · 4s</b> Spend a charge to break a visible rival line next to your grid for 14 seconds. A
+        loop can keep power flowing.
+      </p>
+      <p>
+        <b>Boost · 5s</b> Upgrade a lit town or mill once for +2 income and refill your charge. Work can
+        finish even if disconnected.
+      </p>
+      <p>
+        Teal and orange rings show crew progress. Queue a follow-up on the map or order list. Pick it
+        again to clear. Pause anytime to plan.
+      </p>
+      <button
+        class="main"
+        onclick="
+          $('liveRules').close()
+          if (live.step < 0) toggleTour()
+        "
+      >
+        Learn with Nell
+      </button>
+    </dialog>
     <dialog id="rules">
       <div class="sectionhead">
         <h2>How to play</h2>
         <button class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
       </div>
       <p>
-        Earn more points than the bot in 12 rounds. Each lit town and mill pays its number every round,
-        including the round you connect it. Tied totals mean a draw.
+        Outscore East in 12 rounds. Your teal towns and mills pay their number each round they have a
+        path to West. Diamonds carry power. Tied totals draw.
       </p>
       <p>
-        <b class="you">You run West.</b> Follow teal lines from your generator. The bot runs East in
-        orange. A diamond relay pays nothing but can connect several paths.
+        <b>One secret order each.</b> East locks in before you plan. Both orders resolve before scoring,
+        even if their origin goes dark.
       </p>
       <p>
-        <b>One secret order each.</b> The bot chooses from the same public map before you plan. You can
-        change your order until you lock it. Both orders take effect before scoring. There are no dice.
+        <b>Extend.</b> Claim an empty site next to your lit network. It connects to all your neighbors.
+        Two claims close the site permanently.
       </p>
       <p>
-        <b>Extend.</b> Take an empty site next to your lit network. It links to all your neighbors, even
-        dark ones. If you both pick the same site, it closes permanently to both of you.
+        <b>Boost.</b> Upgrade a lit town or mill once for +2 income and refill your one charge. Both
+        sides start charged.
       </p>
       <p>
-        <b>Boost.</b> Upgrade a lit town or mill once for +2 permanent income. Boost also refills your
-        single charge. You both start charged.
+        <b>Cut.</b> Spend a charge to break a live rival line next to your lit grid for this round and
+        the next. A loop can keep the branch lit immediately.
       </p>
       <p>
-        <b>Cut.</b> Spend a charge to break a live rival line with an endpoint next to one of your lit
-        sites. It stays out this round and the next. Orders are legal based on the starting map, even if
-        their origin goes dark.
-      </p>
-      <p>
-        <b>Gold numbers on teal lines</b> show the income you would lose if the bot cut that line this
-        round. Select an order to see how it changes the danger. The rival can cut at most one line.
-      </p>
-      <p>
-        A branch without a path home goes dark. It earns nothing and cannot start an order. It comes back
-        when the line recovers or you connect another path. A loop can foil a cut in the very same round.
+        <b>Gold numbers</b> show the income at risk on each teal line. Try different orders to see what
+        changes. East can cut one line per round.
       </p>
       <button class="main" onclick="this.closest('dialog').close()">Back to the valley</button>
     </dialog>
@@ -986,15 +1610,16 @@
         if (i < 0) return '<g>' + draw + '</g>'
         return `<g class="hit" role="button" tabindex="0" aria-label="${title}" onclick="pick(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();pick(${i})}"><title>${title}</title>${draw}</g>`
       }
-      function map(s, active, moves, marked = [], ghost = null) {
+      function map(s, active, moves, marked = [], ghost = null, seen = null) {
         let roads = '',
           lines = '',
           pins = '',
+          fogPins = '',
           cuts = ''
         const markers = []
         const ends = marked.filter((m) => m.k === 'cut').map((m) => m.i)
         // Show possible cuts against the draft, never the locked rival order.
-        if (moves.length) {
+        if (!seen && moves.length) {
           const baseline = resolve(s, ghost, null).rate[0]
           for (const m of orders(s, 1)) {
             if (m.k !== 'cut') continue
@@ -1047,7 +1672,15 @@
             markers.push([X, Y])
             let icon = on ? circle(X, Y, 21, '#ffce71', '#182c28', 2) : ''
             icon += circle(X, Y, 15, down ? '#332f2b' : tone, '#fff8e1', 2, 'class="ring"')
-            icon += tag(down ? '×' + down : '✂', X, Y + (down ? 5 : 6), down ? 14 : 19, '#fff8df')
+            icon += tag(
+              down ? (seen ? seconds(down) : '×' + down) : '✂',
+              X,
+              Y + (down ? 5 : 6),
+              down ? (seen ? 12 : 14) : 19,
+              '#fff8df',
+              '',
+              down && seen ? 'data-wire="' + e + '"' : '',
+            )
             cuts += region(idx, 'Cut ' + edge(e), icon + circle(X, Y, 22, 'transparent'))
           }
         })
@@ -1056,6 +1689,26 @@
           const p = s.owner[i],
             idx = moves.findIndex((m) => m.k !== 'cut' && m.i === i)
           const picked = marked.some((m) => m.i === i && m.k !== 'cut')
+          if (seen && !seen.has(i)) {
+            fogPins += region(
+              idx,
+              'Scout ' + name,
+              (picked ? circle(x, y, 30, '#ffce71', '#152f30', 2) : '') +
+                circle(x, y, 18, '#1e4144', '#a8c3b7', 2, 'class="ring"') +
+                tag('?', x, y + 6, 18, '#fff3ce') +
+                tag(
+                  name,
+                  x,
+                  y + 36,
+                  14,
+                  '#e1ebe2',
+                  'location',
+                  'stroke="#183439" stroke-width="4" paint-order="stroke"',
+                ) +
+                circle(x, y, 31, 'transparent'),
+            )
+            return
+          }
           const dim = p >= 0 && !active.has(i),
             station = home.includes(i),
             dark = p === -2
@@ -1115,7 +1768,12 @@
             shape + circle(x, y, 34, 'transparent'),
           )
         })
-        $('board').innerHTML = ground + roads + lines + pins + cuts
+        const fog = seen
+          ? `<defs><radialGradient id="sight"><stop offset=".58" stop-color="black"/><stop offset="1" stop-color="black" stop-opacity="0"/></radialGradient>
+         <mask id="mist"><rect width="820" height="540" fill="white"/>${[...seen].map((i) => circle(sites[i][0], sites[i][1], 98, 'url(#sight)')).join('')}</mask></defs>
+         <rect width="820" height="540" mask="url(#mist)" fill="#132f36" opacity=".92"/>`
+          : ''
+        $('board').innerHTML = ground + roads + fog + lines + pins + fogPins + cuts
       }
       let state,
         bot,
@@ -1163,7 +1821,22 @@
           cut(15, 21),
         ],
       ]
+      function bookPage(page) {
+        const rows = [...$('log').children]
+        const count = Math.max(1, Math.floor((innerHeight * 0.9 - 185) / (innerWidth < 780 ? 66 : 50)))
+        const pages = Math.ceil(rows.length / count)
+        rows.forEach((el, i) => (el.style.display = Math.floor(i / count) === page ? '' : 'none'))
+        $('logPages').innerHTML =
+          pages < 2
+            ? ''
+            : `<button onclick="bookPage(${page - 1})" ${!page ? 'disabled' : ''}>Newer</button><small>${page + 1} / ${pages}</small><button onclick="bookPage(${page + 1})" ${page + 1 >= pages ? 'disabled' : ''}>Older</button>`
+      }
       function show(id) {
+        pauseLive()
+        if (id === 'book') bookPage(0)
+        if (id === 'liveRules')
+          $('liveRules').querySelector('.main').textContent =
+            live.step < 0 ? 'Learn with Nell' : 'Back to Nell'
         $(id).showModal()
       }
       function dialogTitle(title) {
@@ -1178,10 +1851,12 @@
       function setup() {
         $('new').innerHTML =
           dialogTitle('New match') +
-          `<label>Choose one rival<select id="rival" onchange="$('habit').textContent=habits[this.value]">${styles.map((t, i) => `<option value="${i}" ${i === style ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p id="habit">${habits[style]}</p><p class="small">Same valley, fixed payouts. The bot can vary its choices between matches. Replay opening restores the same starting conditions and bot preferences.</p><button class="main" onclick="style=+$('rival').value;seed=1+Math.floor(Math.random()*99999);$('new').close();restart()">Start a new duel</button>`
+          `<label>Game mode<select id="mode"><option value="live" ${live ? 'selected' : ''}>Real time · Fog of war</option><option value="classic" ${!live ? 'selected' : ''}>Simultaneous rounds · Open map</option></select></label><label>Choose one rival<select id="rival" onchange="$('habit').textContent=habits[this.value]">${styles.map((t, i) => `<option value="${i}" ${i === style ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p id="habit">${habits[style]}</p><p class="small">Same valley, fixed payouts. The bot can vary its choices between matches. Starting a new match will replace your current game.</p><button class="main" onclick="style=+$('rival').value;seed=1+Math.floor(Math.random()*99999);$('new').close();if($('mode').value==='live')freshLive();else restart()">Start a new duel</button>`
         show('new')
       }
       function restart(n = -1) {
+        live = null
+        saved = null
         guide = n
         state = begin()
         historyLog = []
@@ -1203,6 +1878,8 @@
         draw()
       }
       function pick(i) {
+        if (live) return orderLive(moves[i])
+        if (moves[i]) sound.play('pick')
         choice = moves[i] || null
         draw()
         if (choice)
@@ -1211,6 +1888,18 @@
       function commit() {
         if (!choice || shown) return
         shown = resolve(state, choice, bot)
+        const [west, east] = shown.next.score
+        sound.play(
+          shown.next.t === turns
+            ? west === east
+              ? 'draw'
+              : west > east
+                ? 'win'
+                : 'loss'
+            : same(choice, bot)
+              ? 'clash'
+              : choice.k,
+        )
         draw()
         $('announcement').textContent = $('panel').textContent
       }
@@ -1370,10 +2059,16 @@
  <p><b class="you">You</b> · ${action(choice)}</p><p><b class="bot">Rival</b> · ${action(bot)}</p>
  <div class="callout"><small>Earned this round</small>${delta(shown.rate)}</div>${why}
  ${!end && shown.during.some(Boolean) ? '<p class="small">×2 means out this round and next.' + (comeback ? ' ×1 returns next round.' : '') + '</p>' : ''}
- <button class="main" onclick="${end ? 'setup()' : 'advance()'}">${end ? 'New match' : 'Next round →'}</button>
- ${moves.length > 1 ? `<button onclick="compare(${moves.findIndex((m) => !same(m, choice))})">Compare another order</button>` : ''}`
+ <div class="panel-buttons"><button class="main" onclick="${end ? 'setup()' : 'advance()'}">${end ? 'New match' : 'Next round →'}</button>
+ ${moves.length > 1 ? `<button onclick="compare(${moves.findIndex((m) => !same(m, choice))})">Compare another order</button>` : ''}</div>`
       }
       function draw() {
+        $('positions').hidden = false
+        $('tour').textContent = 'Tutorial'
+        $('replay').textContent = 'Replay opening'
+        $('replay').onclick = () => restart()
+        $('key').innerHTML = '<b class="mill">−2</b> Income at risk'
+        $('bookTitle').textContent = 'Round log'
         const current = shown ? { ...shown.next, off: shown.during } : state
         const flow = shown || power(state)
         tally(current, flow.rate)
@@ -1389,14 +2084,14 @@
         if (guide >= 0) {
           const [title, desc, , , move] = scenarios[guide]
           $('lesson').innerHTML =
-            `<div class="eyebrow">Practice · ${title}</div>${desc}<br>` +
+            `<div><div class="eyebrow">Practice · ${title}</div><span>${desc}</span></div><div class="steps">` +
             (shown
               ? `<button onclick="walk(${(guide + 1) % scenarios.length})">Next position</button>`
               : `<button onclick="pick(${moves.findIndex((m) => same(m, move))})">1 · ${action(move)}</button><button ${same(choice, move) ? '' : 'disabled'} onclick="commit()">2 · Reveal</button>`) +
-            '<button onclick="restart()">Leave practice</button>'
+            '<button onclick="restart()">Leave practice</button></div>'
         }
         const entries = shown ? historyLog.concat({ a: choice, b: bot, r: shown }) : historyLog
-        $('logtitle').textContent = 'Round log · ' + entries.length + ' of ' + turns
+        $('logtitle').textContent = 'Round log · ' + entries.length
         $('log').innerHTML =
           entries
             .slice()
@@ -1408,7 +2103,809 @@
             .join('') || 'Orders will appear here after the first reveal.'
         $('seed').textContent = 'Copper Vale · ' + styles[style] + ' · Match ' + seed
       }
-      restart()
+      // The score is scheduled on the audio clock. Both channels stay local and work offline.
+      const sound = (() => {
+        let ctx,
+          music,
+          effects,
+          echo,
+          timer,
+          beatTime,
+          beat = 0,
+          enabled = { music: true, effects: true }
+        const hz = (key) => 440 * 2 ** ((key - 69) / 12)
+        function start() {
+          if (!window.AudioContext || document.hidden) return
+          if (!ctx) {
+            ctx = new AudioContext()
+            const master = ctx.createDynamicsCompressor()
+            master.threshold.value = -16
+            master.ratio.value = 3
+            master.connect(ctx.destination)
+            music = ctx.createGain()
+            effects = ctx.createGain()
+            music.gain.value = enabled.music ? 0.45 : 0
+            effects.gain.value = enabled.effects ? 0.63 : 0
+            music.connect(master)
+            effects.connect(master)
+            echo = ctx.createDelay(1)
+            echo.delayTime.value = 0.315
+            const tail = ctx.createGain()
+            tail.gain.value = 0.18
+            music.connect(echo).connect(tail)
+            tail.connect(echo)
+            tail.connect(master)
+            beatTime = ctx.currentTime + 0.06
+          }
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {})
+          if (enabled.music && !timer) {
+            beatTime = Math.max(ctx.currentTime + 0.05, beatTime)
+            schedule()
+            timer = setInterval(schedule, 120)
+          }
+        }
+        function tone(bus, key, at, length, level, shape = 'sine', pan = 0, attack = 0.012, end = null) {
+          const osc = ctx.createOscillator(),
+            vol = ctx.createGain(),
+            stereo = ctx.createStereoPanner()
+          stereo.pan.value = pan
+          osc.type = shape
+          osc.frequency.setValueAtTime(hz(key), at)
+          if (end !== null) osc.frequency.exponentialRampToValueAtTime(hz(end), at + length)
+          vol.gain.setValueAtTime(0, at)
+          vol.gain.linearRampToValueAtTime(level, at + attack)
+          vol.gain.exponentialRampToValueAtTime(0.0001, at + length)
+          osc.connect(vol).connect(stereo).connect(bus)
+          osc.start(at)
+          osc.stop(at + length + 0.02)
+        }
+        // Eight bars in D, with four melodic variations and rests between phrases.
+        const chords = [
+          [38, 57, 62, 66, 71],
+          [33, 57, 61, 64, 69],
+          [35, 54, 59, 62, 66],
+          [31, 55, 59, 62, 69],
+          [40, 55, 59, 64, 66],
+          [30, 54, 57, 62, 69],
+          [31, 55, 59, 62, 66],
+          [33, 52, 57, 61, 64],
+        ]
+        const themes = [
+          [
+            [6, 69],
+            [9, 73],
+            [12, 76],
+            [16, 74],
+            [22, 71],
+            [28, 69],
+            [30, 67],
+            [34, 66],
+            [39, 64],
+            [46, 62],
+          ],
+          [
+            [2, 66],
+            [5, 69],
+            [8, 73],
+            [13, 69],
+            [18, 71],
+            [21, 66],
+            [24, 62],
+            [31, 64],
+            [34, 67],
+            [37, 71],
+            [41, 69],
+            [44, 64],
+          ],
+          [
+            [4, 74],
+            [7, 76],
+            [10, 73],
+            [15, 69],
+            [20, 71],
+            [26, 74],
+            [29, 78],
+            [32, 76],
+            [37, 74],
+            [42, 73],
+            [46, 69],
+          ],
+          [
+            [0, 69],
+            [4, 66],
+            [10, 64],
+            [12, 62],
+            [17, 66],
+            [23, 67],
+            [26, 71],
+            [30, 69],
+            [34, 66],
+            [39, 62],
+            [44, 61],
+          ],
+        ]
+        function schedule() {
+          if (!enabled.music || document.hidden) return
+          if (beatTime < ctx.currentTime) beatTime = ctx.currentTime + 0.04
+          while (beatTime < ctx.currentTime + 0.45) {
+            const chord = chords[Math.floor(beat / 6) % 8],
+              step = beat % 6,
+              phrase = Math.floor(beat / 48) % 4
+            if (!step) {
+              tone(music, chord[0], beatTime, 3.5, 0.13, 'sine', -0.08, 0.09)
+              tone(music, chord[2], beatTime, 3.3, 0.045, 'triangle', 0.26, 0.48)
+            }
+            const finger = (phrase % 2 ? [1, 0, 3, 2, 4, 0] : [1, 2, 0, 4, 3, 0])[step]
+            if (finger) {
+              tone(music, chord[finger], beatTime, 1.55, 0.065, 'sine', -0.32)
+              tone(music, chord[finger] + 12, beatTime, 0.46, 0.011, 'triangle', -0.22)
+            }
+            const note = themes[phrase].find(([pos]) => pos === beat % 48)
+            if (note) {
+              tone(music, note[1], beatTime, 2.45, 0.09, 'sine', 0.25, 0.036)
+              tone(music, note[1] + 12, beatTime, 1, 0.016, 'sine', 0.31, 0.022)
+            }
+            beatTime += 0.36
+            beat = (beat + 1) % 192
+          }
+        }
+        const motifs = {
+          pick: [69],
+          begin: [62, 66, 69],
+          extend: [62, 69, 74],
+          boost: [66, 71, 74, 78],
+          cut: [64, 55, 47],
+          clash: [55, 54],
+          scout: [69, 76],
+          hint: [66, 62],
+          win: [62, 66, 69, 74, 78, 81],
+          loss: [66, 64, 59, 54],
+          draw: [62, 69, 66],
+          next: [62, 66],
+        }
+        function play(name) {
+          if (!ctx || document.hidden || !enabled.effects) return
+          const quick = name === 'pick',
+            dipping = name === 'cut'
+          const t = ctx.currentTime + 0.01
+          const notes = motifs[name] || motifs.pick
+          notes.forEach((key, i) => {
+            const at = t + i * (dipping ? 0.065 : name === 'win' || name === 'loss' ? 0.15 : 0.093)
+            tone(
+              effects,
+              key,
+              at,
+              quick ? 0.16 : dipping ? 0.32 : 0.79,
+              quick ? 0.1 : 0.16,
+              dipping ? 'triangle' : 'sine',
+              0,
+              0.006,
+              dipping ? key - 8 : null,
+            )
+            tone(effects, key + 12, at, 0.14, 0.036, 'triangle')
+          })
+        }
+        function toggle(channel) {
+          enabled[channel] = !enabled[channel]
+          start()
+          const on = enabled[channel],
+            btn = $(channel)
+          btn.setAttribute('aria-pressed', String(on))
+          btn.title = (on ? 'Mute ' : 'Enable ') + btn.getAttribute('aria-label').toLowerCase()
+          if (!ctx) return
+          const bus = channel === 'music' ? music : effects
+          bus.gain.setTargetAtTime(on ? (channel === 'music' ? 0.45 : 0.63) : 0, ctx.currentTime, 0.025)
+          if (channel === 'music' && !on) {
+            clearInterval(timer)
+            timer = null
+          }
+          if (channel === 'effects' && on) play('pick')
+        }
+        function unlock(e) {
+          if (!e.target.closest?.('.audio')) start()
+        }
+        document.addEventListener('pointerdown', unlock, { capture: true })
+        document.addEventListener('keydown', unlock, { capture: true })
+        document.addEventListener('visibilitychange', () => {
+          if (!ctx) return
+          if (document.hidden) ctx.suspend().catch(() => {})
+          else start()
+        })
+        return { start, play, toggle }
+      })()
+
+      // The live duel uses the same map and connectivity rules. One tick is 100 ms.
+      const duration = 1000
+      const jobTime = { extend: 60, boost: 50, cut: 40, scout: 30 }
+      const seconds = (n) => Math.ceil(n / 10) + 's'
+      const clockText = (n) =>
+        Math.floor(Math.ceil(n / 10) / 60) + ':' + String(Math.ceil(n / 10) % 60).padStart(2, '0')
+      const describe = (m) => (m.k === 'scout' ? 'Scout ' + point(m.i) : action(m))
+      let live = null,
+        saved = null,
+        lastFrame = 0,
+        elapsed = 0,
+        frameId
+
+      function visibility(g, p, lit) {
+        const seen = new Set()
+        for (const i of lit)
+          if (g.owner[i] === p) {
+            seen.add(i)
+            for (const [j] of near[i]) seen.add(j)
+          }
+        g.scans[p].forEach(({ i }) => {
+          seen.add(i)
+          for (const [j] of near[i]) seen.add(j)
+        })
+        // A company always knows the condition of its own disconnected equipment.
+        g.owner.forEach((o, i) => {
+          if (o === p) seen.add(i)
+        })
+        return seen
+      }
+      function intelligence(g, p) {
+        const { lit } = power(g)
+        const seen = visibility(g, p, lit)
+        const legal = orders(g, p).filter(
+          (m) => m.k !== 'hold' && (m.k !== 'cut' || links[m.i].every((i) => seen.has(i))),
+        )
+        for (let i = 0; i < sites.length; i++)
+          if (i !== 14 && !seen.has(i)) legal.push({ k: 'scout', i })
+        const rival = g.jobs[1 - p]
+        const observed =
+          rival && rival.k !== 'scout' && (rival.k === 'cut' || seen.has(rival.i)) ? rival : null
+        const view = {
+          observed,
+          owner: g.owner.map((o, i) => (seen.has(i) ? o : -3)),
+          up: g.up.map((u, i) => (seen.has(i) ? u : 0)),
+          off: g.off.map((t, e) => (links[e].every((i) => seen.has(i)) ? t : 0)),
+          cuts: g.cuts[p],
+          lit: new Set([...lit].filter((i) => seen.has(i))),
+          legal,
+          seen,
+        }
+        return view
+      }
+      // The bot sees only its own observation. In particular, it never inspects the player's queue.
+      function dispatch(view, attitude, rng, canScout) {
+        const { owner, up, lit, legal } = view
+        let best = null,
+          high = -Infinity
+        for (const m of legal) {
+          const { k, i } = m
+          let value = 0
+          if (k === 'scout') {
+            if (!canScout) continue
+            const border = near[i].filter(([j]) => owner[j] === 0)
+            value = border.length && view.cuts ? 3.5 + border.length + (attitude === 2 ? 2 : 0) : 0.15
+          } else if (k === 'extend') {
+            if (same(view.observed, m) && view.observed.left < jobTime.extend) continue
+            const neighbors = near[i].map(([j]) => j)
+            const reroute = neighbors.some((j) => owner[j] === 1 && !lit.has(j))
+            const threatened =
+              view.observed?.k === 'cut' && links[view.observed.i].some((j) => neighbors.includes(j))
+            const loop = neighbors.filter((j) => owner[j] === 1).length >= 2
+            const frontier = neighbors.some((j) => owner[j] === 0)
+            value =
+              sites[i][2] * 2.3 +
+              (attitude === 0 ? 2 : 0) +
+              (frontier ? 1 : 0) +
+              (loop ? (attitude === 1 ? 4 : 1) : 0) +
+              (reroute ? 9 : 0) +
+              (threatened && loop && attitude === 1 ? 5 : 0)
+          } else if (k === 'boost') {
+            value = 4.1 + (attitude === 1 ? 1.8 : 0) + (!view.cuts ? 2 : 0)
+          } else {
+            const [a, b] = links[i]
+            const bypass = near[a].some(
+              ([j, e]) =>
+                owner[j] === 0 && !view.off[e] && near[b].some(([v, f]) => v === j && !view.off[f]),
+            )
+            const valueAt = (id) => sites[id][2] + up[id]
+            value =
+              2 + Math.max(valueAt(a), valueAt(b)) * 1.45 + (attitude === 2 ? 3 : 0) - (bypass ? 9 : 0)
+          }
+          value += rng() * 2.25
+          if (value > high) {
+            high = value
+            best = m
+          }
+        }
+        return best
+      }
+      function createLive(touring = false) {
+        return {
+          ...begin(),
+          jobs: [null, null],
+          scans: [[], []],
+          pending: null,
+          log: [],
+          running: false,
+          started: false,
+          rng: random(seed),
+          nextAI: 12,
+          nextScout: 0,
+          step: touring ? 0 : -1,
+          phase: 'choose',
+          hint: '',
+          message: '',
+        }
+      }
+      function freshLive() {
+        saved = null
+        live = createLive()
+        drawLive()
+      }
+      function pauseLive() {
+        if (live?.running) {
+          live.running = false
+          drawLive()
+        }
+      }
+      function runLive() {
+        if (!live || live.t >= duration) return
+        sound.start()
+        if (!live.started) sound.play('begin')
+        live.running = true
+        live.started = true
+        cancelAnimationFrame(frameId)
+        frameId = requestAnimationFrame(frame)
+        lastFrame = performance.now()
+        elapsed = 0
+        drawLive()
+      }
+      function pauseButton() {
+        if (!live || live.t >= duration) return
+        if (live.step >= 0 && live.phase !== 'working') return
+        if (live.running) pauseLive()
+        else if (live.started || live.step < 0) runLive()
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pauseLive()
+      })
+      document.addEventListener('keydown', (e) => {
+        if (
+          !live ||
+          e.repeat ||
+          e.code !== 'Space' ||
+          document.querySelector('dialog[open]') ||
+          e.target.closest('button,select,[role=button]')
+        )
+          return
+        e.preventDefault()
+        pauseButton()
+      })
+      function newJob(m) {
+        return { ...m, total: jobTime[m.k], left: jobTime[m.k] }
+      }
+      function orderLive(m) {
+        const g = live
+        if (!g || !m || g.t >= duration || !moves.some((candidate) => same(candidate, m))) return
+        if (g.step >= 0) {
+          if (g.phase !== 'choose') return
+          const lesson = lessons[g.step]
+          if (!same(m, lesson.player)) {
+            g.hint = lesson.hint
+            sound.play('hint')
+            drawLive()
+            return
+          }
+          g.hint = ''
+          g.phase = 'working'
+          g.jobs[1] = newJob(lesson.east)
+        }
+        if (g.jobs[0]) {
+          g.pending = same(g.pending, m) ? null : m
+          g.message = g.pending ? '' : 'Queue cleared.'
+        } else {
+          g.jobs[0] = newJob(m)
+          g.message = ''
+        }
+        sound.play('pick')
+        if (!g.started || g.step >= 0) runLive()
+        else drawLive()
+      }
+      function record(g, text, side) {
+        g.log.unshift({ time: clockText(duration - g.t), text, side })
+        g.message = text
+      }
+      // Estimate a threatened line from West's own connections alone.
+      function atRisk(g, e) {
+        const off = g.off.slice()
+        off[e] = 1
+        return power(g).rate[0] - power({ ...g, off }).rate[0]
+      }
+      function tick(g) {
+        g.t++
+        let dirty = false
+        for (let e = 0; e < links.length; e++) if (g.off[e] && !--g.off[e]) dirty = true
+        for (const p of [0, 1]) {
+          for (const scan of g.scans[p]) scan.left--
+          if (g.scans[p].some((x) => !x.left)) {
+            g.scans[p] = g.scans[p].filter((x) => x.left)
+            dirty = true
+          }
+        }
+        const done = g.jobs.map((job) => (job && !--job.left ? job : null))
+        const clash = done[0]?.k === 'extend' && same(done[0], done[1])
+        if (done.some(Boolean)) {
+          const seen = visibility(g, 0, power(g).lit)
+          for (const p of [0, 1]) {
+            const m = done[p]
+            if (!m) continue
+            g.jobs[p] = null
+            dirty = true
+            const { k, i } = m
+            let success = true,
+              loss = 0
+            if (k === 'extend') {
+              if (clash) g.owner[i] = -2
+              else if (g.owner[i] === -1) g.owner[i] = p
+              else success = false
+            } else if (k === 'boost') {
+              g.up[i] = 2
+              g.cuts[p] = 1
+            } else if (k === 'cut') {
+              if (p) loss = atRisk(g, i)
+              g.cuts[p] = 0
+              g.off[i] = 140
+            } else {
+              g.scans[p].push({ i, left: 220 })
+              if (p) g.nextScout = g.t + 145
+            }
+            if (p) g.nextAI = g.t + 9 + Math.floor(g.rng() * 10)
+            if (clash) {
+              if (!p) {
+                record(g, point(i) + ' closed. Both crews arrived together.', 0)
+                sound.play('clash')
+              }
+            } else if (!p) {
+              record(
+                g,
+                success ? describe(m) + ' complete.' : point(i) + ' was taken before you arrived.',
+                0,
+              )
+              sound.play(success ? k : 'clash')
+            } else if (success && (k === 'cut' || (k !== 'scout' && seen.has(i)))) {
+              record(
+                g,
+                'East · ' +
+                  describe(m) +
+                  (k === 'cut' ? (loss ? ' · −' + loss + '/s' : ' · Loop held') : ''),
+                1,
+              )
+              if (k === 'cut') sound.play('cut')
+            }
+          }
+        }
+        if (g.t % 10 === 0) {
+          const { rate } = power(g)
+          g.score[0] += rate[0]
+          g.score[1] += rate[1]
+        }
+        if (g.t === duration) {
+          g.running = false
+          sound.play(g.score[0] === g.score[1] ? 'draw' : g.score[0] > g.score[1] ? 'win' : 'loss')
+          return true
+        }
+        if (g.step >= 0) {
+          if (g.phase === 'working' && g.jobs.every((x) => !x)) {
+            g.running = false
+            g.phase = 'review'
+            dirty = true
+          }
+          return dirty
+        }
+        if (!g.jobs[0] && g.pending) {
+          const next = g.pending
+          g.pending = null
+          if (intelligence(g, 0).legal.some((a) => same(a, next))) g.jobs[0] = newJob(next)
+          else g.message = 'Queued order unavailable. Pick a new site.'
+          dirty = true
+        }
+        if (!g.jobs[1] && g.t >= g.nextAI) {
+          const m = dispatch(intelligence(g, 1), style, g.rng, g.t >= g.nextScout)
+          if (m) {
+            g.jobs[1] = newJob(m)
+            dirty = true
+          } else g.nextAI = g.t + 10
+        }
+        return dirty
+      }
+      function frame(now) {
+        if (live?.running) {
+          elapsed += Math.max(0, now - lastFrame) * (live.step >= 0 ? 2 : 1)
+          lastFrame = now
+          let dirty = false,
+            update = false
+          while (elapsed >= 100 && live.running) {
+            dirty = tick(live) || dirty
+            elapsed -= 100
+            update = true
+          }
+          if (dirty) drawLive()
+          else if (update) updateLive()
+        }
+        if (live?.running) frameId = requestAnimationFrame(frame)
+      }
+      // A ring stays anchored to the work even as the menu or viewport changes.
+      function workRing(job, side, contested = false) {
+        if (!job) return ''
+        const cut = job.k === 'cut'
+        const [a, b] = cut ? links[job.i] : [job.i, job.i]
+        const x = (sites[a][0] + sites[b][0]) / 2,
+          y = (sites[a][1] + sites[b][1]) / 2
+        const r = (cut ? 21 : 29) + (contested ? 5 : 0)
+        if (side === null)
+          return circle(x, y, r + 3, 'none', '#ec9c22', 4, 'class="target-ring" pointer-events="none"')
+        return `<g pointer-events="none" transform="rotate(-90 ${x} ${y})">${circle(x, y, r, 'none', '#172c31', 5)}${circle(x, y, r, 'none', side ? '#ff7145' : '#62f5d4', 3.5, 'pathLength="100" id="job' + side + '"')}</g>`
+      }
+      function updateLive() {
+        const g = live
+        if (!g) return
+        $('clock').textContent = clockText(duration - g.t)
+        $('timeleft').style.width = 100 - (100 * g.t) / duration + '%'
+        for (let p = 0; p < 2; p++) $('points' + p).textContent = g.score[p]
+        const job = g.jobs[0]
+        for (const side of [0, 1]) {
+          const arc = $('job' + side)
+          if (arc) {
+            const task = g.jobs[side]
+            arc.setAttribute('stroke-dasharray', 100 * (1 - task.left / task.total) + ' 100')
+          }
+        }
+        if ($('eastTime')) $('eastTime').textContent = seconds(g.jobs[1].left)
+        if (job && $('crewbar')) {
+          $('crewbar').style.width = 100 * (1 - job.left / job.total) + '%'
+          $('busy').textContent = seconds(job.left)
+        }
+        for (const el of document.querySelectorAll('[data-wire]'))
+          el.textContent = seconds(g.off[+el.dataset.wire])
+        if ($('scanleft')) $('scanleft').textContent = seconds(g.scans[0].at(-1).left)
+      }
+      function livePanel(g, v) {
+        if (g.step >= 0) return lessonPanel(g)
+        if (g.t === duration) {
+          const [a, b] = g.score
+          return `<div class="eyebrow">Time's up</div><h2>${a === b ? 'Draw' : a > b ? 'You win' : 'East wins'}</h2>
+          ${delta(g.score)}<p>The fog has lifted. Trace the final paths from each generator.</p>
+          <div class="panel-buttons"><button class="main" onclick="setup()">New match</button><button onclick="freshLive()">Play again</button></div>`
+        }
+        const job = g.jobs[0]
+        const enemy = v.observed
+        const risk = enemy?.k === 'cut' ? atRisk(g, enemy.i) : null
+        const help = `<div class="list">
+         <div class="how"><b>＋</b><span><b>Extend · 6s</b> Connect a dotted site.</span></div>
+         <div class="how"><b>↑</b><span><b>Boost · 5s</b> Add 2 income and recharge.</span></div>
+         <div class="how"><b>✂</b><span><b>Cut · 4s</b> Break a rival line for 14s.</span></div>
+         <div class="how"><b>?</b><span><b>Scout · 3s</b> Reveal a foggy site and its neighbors for 22s.</span></div></div>`
+        const lastScan = g.scans[0].at(-1)
+        const busy = job
+          ? `<div class="callout"><div class="row"><b>${describe(job)}</b><span id="busy"></span></div><div class="track"><i id="crewbar"></i></div></div>`
+          : ''
+        const msg = g.pending
+          ? 'Next · ' + describe(g.pending)
+          : job
+            ? 'Choose another order to queue it.'
+            : 'Pick a dotted site, a ? or a marked line.'
+        return `<div class="eyebrow">${g.running ? 'Live · West crew' : g.started ? 'Clock stopped' : 'Real time · 100 seconds'}</div>
+         <h2>${!g.started ? 'Light the valley' : !g.running ? 'Paused' : job ? 'Crew at work' : 'Crew ready'}</h2>
+         ${g.started ? busy + `<p>${msg}</p>` : '<p>Outscore East. Every lit town pays its number each second. Tap a site to begin.</p>'}
+         ${
+           !g.started
+             ? help
+             : `<div class="intel">
+         ${g.message ? '<p class="small">' + g.message + '</p>' : ''}
+         ${lastScan ? '<p class="you">Scouting ' + point(lastScan.i) + ' · <span id="scanleft"></span></p>' : ''}
+         <p class="bot">${enemy ? 'East · ' + describe(enemy) + ' · <b id="eastTime"></b>' : 'East crew out of sight'}</p>
+         ${risk === null ? '' : '<p class="risk">' + (risk ? 'At risk · ' + risk + ' points per second' : 'A loop protects this line.') + '</p>'}</div>`
+         }
+         <div id="actions" class="${g.started ? '' : 'intro-actions'}">
+         ${g.started ? `<select id="order" aria-label="Crew order" onchange="if(this.value)orderLive(moves[+this.value])"><option value="">${job ? 'Queue' : 'Send'} an order…</option>${moves.map((m, i) => `<option value="${i}">${describe(m)} · ${seconds(jobTime[m.k])}</option>`).join('')}</select>` : ''}
+         <button class="main" onclick="pauseButton()">${!g.started ? 'Start match →' : g.running ? 'Ⅱ Pause' : 'Resume →'}</button></div>
+         ${!g.started ? '<button onclick="toggleTour()">Learn with Nell</button>' : ''}`
+      }
+      function drawLive() {
+        const g = live
+        const v = intelligence(g, 0),
+          end = g.t === duration
+        moves =
+          end || (g.step >= 0 && g.phase !== 'choose') ? [] : v.legal.filter((m) => !same(m, g.jobs[0]))
+        const friendly = power(g)
+        const target = g.step >= 0 && g.phase === 'choose' ? lessons[g.step].player : null
+        const observed = v.observed
+        const markers = end ? [] : [target, g.jobs[0], g.pending, observed].filter(Boolean)
+        const cols = (p) =>
+          `<div class="company ${p ? 'r bot' : 'you'}"><strong id="points${p}">${g.score[p]}</strong><div><div class="who">${p ? (g.step >= 0 ? 'East · Training' : styles[style] + ' · East') : 'You · West'}</div><div class="small">${p ? (end ? 'Final grid' : observed ? 'Crew visible' : 'In the fog') : '+' + friendly.rate[p] + '/s <span class="you">' + (g.cuts[p] ? '⚡ Charged' : '· No charge') + '</span>'}</div></div></div>`
+        $('score').innerHTML =
+          cols(0) +
+          '<div class="mid"><b id="clock"></b><div class="track"><i id="timeleft"></i></div></div>' +
+          cols(1)
+        $('tour').textContent = g.step < 0 ? 'Tutorial' : 'Exit tutorial'
+        $('positions').hidden = true
+        $('key').innerHTML = end ? '' : '<b>?</b> Scout'
+        $('bookTitle').textContent = 'Event log'
+        $('lesson').innerHTML = ''
+        $('replay').textContent = g.step >= 0 ? 'Restart tutorial' : 'Restart'
+        $('replay').onclick = () => {
+          if (live.step >= 0) {
+            live = createLive(true)
+            drawLive()
+          } else freshLive()
+        }
+        // Keep a focused order list usable when the other crew starts or finishes a job.
+        const focused = document.activeElement
+        const mapFocus = focused.closest('#board .hit')?.getAttribute('aria-label')
+        map(
+          end ? g : v,
+          end ? friendly.lit : v.lit,
+          moves,
+          markers,
+          null,
+          end ? new Set(sites.keys()) : v.seen,
+        )
+        if (!end)
+          $('board').insertAdjacentHTML(
+            'beforeend',
+            workRing(target, null) +
+              workRing(g.jobs[0], 0) +
+              workRing(observed, 1, same(observed, g.jobs[0])),
+          )
+        $('panel').innerHTML = livePanel(g, v)
+        if (focused.id === 'order' && $('order')) {
+          $('order').focus({ preventScroll: true })
+        }
+        if (mapFocus)
+          $('board')
+            .querySelector('[aria-label="' + mapFocus + '"]')
+            ?.focus({ preventScroll: true })
+        $('logtitle').textContent = 'Event log'
+        $('seed').textContent =
+          'West · ' + (g.step >= 0 ? 'Tutorial' : styles[style] + ' · Match ' + seed)
+        $('log').innerHTML =
+          g.log
+            .map(
+              (x) =>
+                `<div class="row ${color[x.side]}"><span>${x.time}</span><span>${x.text}</span></div>`,
+            )
+            .join('') || 'Visible activity will appear here.'
+        updateLive()
+      }
+
+      // Training orders use the same timers, line cuts and pay rules as a live match.
+      const lessons = [
+        {
+          title: 'Light High Mill',
+          player: extend(2),
+          east: extend(26),
+          prompt:
+            'I’m Nell, your line engineer. We run the teal grid. Each lit town pays every second. Tap High Mill to connect it through Alder.',
+          hint: 'Follow the dashed line up from Alder. Pick the gold 4 above the lake.',
+          why: 'High Mill adds four points a second. Trace its only route home through Alder and Pine. One break could cost us six.',
+        },
+        {
+          title: 'Look past the fog',
+          player: { k: 'scout', i: 15 },
+          east: { k: 'scout', i: 13 },
+          prompt:
+            'See the mist to the east? Our live sites reveal one step beyond them. Tap the question mark at Ash to scout their grid.',
+          hint: 'Ash is the first foggy site just right of the lake. The gold ring marks it.',
+          why: 'We can see Ash and its neighbors for 22 seconds. East has one line to Birch. Keep that in mind. Scouting used three seconds of crew time.',
+        },
+        {
+          title: 'Close the loop',
+          player: extend(6),
+          east: cut(7, 13),
+          prompt:
+            'East is about to cut Alder off at Pine. Wire Elm, the empty diamond west of Alder, so power can go around the break.',
+          hint: 'Pick the relay between Bend and Alder. It earns nothing itself, but can save six points a second.',
+          why: 'The cut landed first. Then Elm brought Alder and High Mill back online. Follow the teal path around the broken line.',
+        },
+        {
+          title: 'Make the cut',
+          player: cut(15, 21),
+          east: { k: 'boost', i: 26 },
+          prompt:
+            'Our scout found their weak spot. West Ford is next to Birch. Tap the scissors between Ash and Birch to spend our charge.',
+          hint: 'Look for the orange scissors just below Ash. We need the line leading down to Birch.',
+          why: 'Birch and Low Mill went dark. East upgraded the mill anyway. The cut lasts 14 seconds, but they can build a detour sooner.',
+        },
+        {
+          title: 'Boost and recharge',
+          player: { k: 'boost', i: 2 },
+          east: extend(22),
+          prompt:
+            'We’ve spent our charge. Pick High Mill again. Boosting a lit town adds two income and gets our charge back.',
+          hint: 'Select the teal square at High Mill. A plus sign will mark its upgrade.',
+          why: 'We’re earning eight points a second. East wired Reed to reconnect Low Mill. Both crews can adapt, and both grids can be cut.',
+        },
+      ]
+      function nell(smile) {
+        return `<svg class="nell" viewBox="0 0 110 116" aria-hidden="true">
+         <defs><clipPath id="portrait"><rect x="1" y="1" width="108" height="114" rx="22"/></clipPath></defs>
+         <g clip-path="url(#portrait)" stroke-linejoin="round" stroke-linecap="round">
+         <rect width="110" height="116" fill="#f3c882"/>
+         <circle cx="55" cy="63" r="45" fill="#ffedb7"/>
+         <path d="M-4 84Q29 58 70 80T120 65V116H-5" fill="#d39756"/>
+         <g fill="#35252b">
+           <circle cx="23" cy="64" r="17"/><circle cx="27" cy="81" r="16"/><circle cx="83" cy="64" r="17"/><circle cx="80" cy="80" r="16"/><circle cx="54" cy="48" r="39"/>
+         </g>
+         <path d="M7 117Q10 96 37 92H73Q99 95 103 117" fill="#286162" stroke="#183b3c" stroke-width="3"/>
+         <path d="M43 78V93L56 109L70 91V74" fill="#ad5838"/>
+         <path d="M40 87L58 99L72 86L80 95L64 110L56 105L47 112L32 95Z" fill="#e77544" stroke="#78392f" stroke-width="2"/>
+         <path d="M38 91L56 103L74 90M57 103L57 117" stroke="#ffd58f" stroke-width="3" fill="none"/>
+         <g fill="#db885d" stroke="#562f2a" stroke-width="2"><circle cx="24" cy="62" r="8"/><circle cx="88" cy="62" r="8"/></g>
+         <path d="M24 40Q49 19 85 35Q94 55 84 72Q76 88 58 91Q41 90 30 75Q24 64 24 40" fill="#e89b69" stroke="#562f2a" stroke-width="2"/>
+         <path d="M20 38L24 64Q38 57 48 35Q78 38 87 61L91 36" fill="#35252b"/>
+         <path d="M38 52Q44 48 50 51M66 51Q72 47 78 51" fill="none" stroke="#45282b" stroke-width="3"/>
+         <g fill="#302832"><ellipse cx="46" cy="60" rx="3.4" ry="4.6"/><ellipse cx="72" cy="60" rx="3.4" ry="4.6"/></g>
+         <g fill="#fff3c5"><circle cx="47" cy="58" r="1.4"/><circle cx="73" cy="58" r="1.4"/></g>
+         <path d="M59 60L56 68L61 69" stroke="#ac513c" stroke-width="2" fill="none"/>
+         <path d="${smile ? 'M48 74Q59 79 71 73Q61 92 48 74Z' : 'M50 75Q59 82 69 74'}" stroke="#70352f" stroke-width="2.3" fill="${smile ? '#fff4db' : 'none'}"/>
+         <g fill="#cf684a" opacity=".65"><ellipse cx="39" cy="69" rx="6" ry="3"/><ellipse cx="78" cy="69" rx="6" ry="3"/></g>
+         <path d="M14 43Q6 13 45 8Q79 0 92 24L91 34Z" fill="#266062" stroke="#15393c" stroke-width="3"/>
+         <path d="M15 33Q51 17 90 25L91 35L16 43Z" fill="#133a40"/>
+         <path d="M15 42Q48 25 92 30L102 37Q74 47 51 40Q33 38 15 44Z" fill="#397975" stroke="#163b3c" stroke-width="2.5"/>
+         <circle cx="56" cy="25" r="11" fill="#f5c576" stroke="#764228" stroke-width="2"/>
+         <path d="M59 16L50 26H55L53 34L63 23H58Z" fill="#244847"/>
+         <circle cx="24" cy="71" r="3.5" fill="#ffdc85"/><circle cx="90" cy="71" r="3.5" fill="#ffdc85"/>
+         </g></svg>`
+      }
+      function toggleTour() {
+        if (saved) {
+          const previous = saved
+          saved = null
+          live = previous.live
+          moves = previous.moves
+          if (live) drawLive()
+          else draw()
+          return
+        }
+        pauseLive()
+        saved = { live, moves }
+        live = createLive(true)
+        drawLive()
+        sound.play('begin')
+      }
+      function continueLesson() {
+        if (live.phase !== 'review') return
+        if (live.step === lessons.length - 1) {
+          saved = null
+          freshLive()
+          return
+        }
+        live.step++
+        live.phase = 'choose'
+        live.message = ''
+        live.hint = ''
+        drawLive()
+        sound.play('next')
+      }
+      function lessonPanel(g) {
+        const step = lessons[g.step],
+          review = g.phase === 'review',
+          working = g.phase === 'working',
+          final = g.step === lessons.length - 1
+        const m = step.player
+        const note = review
+          ? step.why
+          : working
+            ? 'Watch the map. Both crews work at the same time.'
+            : g.hint || step.prompt
+        const next = review
+          ? `<button class="main" onclick="continueLesson()">${final ? 'Finish & start a fresh match' : 'Next lesson →'}</button>`
+          : working
+            ? `<button onclick="pauseButton()">${g.running ? 'Pause' : 'Resume'}</button>`
+            : `<button class="main" onclick="orderLive(lessons[live.step].player)">${describe(m)} · ${seconds(jobTime[m.k])}</button>`
+        return `<div class="teacher">${nell(review)}<div><span class="eyebrow">Nell · Line engineer</span><h3>${step.title}</h3>
+          <small>Lesson ${g.step + 1} of ${lessons.length} · ${working && g.running ? '2× speed' : 'Paused'}</small></div></div>
+          <p class="speech" aria-live="polite">${note}</p>
+          <div class="lesson-note">${review ? `<span class="you">West +${power(g).rate[0]}/s</span> · East chose ${describe(step.east)}.` : working ? `<span id="busy"></span> <div class="track"><i id="crewbar"></i></div>` : 'Try the gold ring on the map or use the button below.'}</div>
+          <div class="panel-buttons">${next}<button onclick="toggleTour()">Return to my game</button></div>`
+      }
+
+      freshLive()
     </script>
   </body>
 </html>
