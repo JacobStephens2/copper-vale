@@ -2,7 +2,9 @@
 
 **The first brief.** An untimed duel against one bot. Both players choose in secret, then deterministic rules settle the two orders. Reading the board should tell me when I can afford to grow and when I should spend a turn getting in your way. Position matters more than bidding.
 
-**The next experiment.** [Copper Vale](../copper-vale.prototype.html) now opens in real time with fog of war. The crews work independently and both can pause while the player thinks. Is a three-second scouting trip worth delaying a six-second extension? Try scouting Ash after reaching High Mill. Then replay the opening and spend those seconds on a detour or an upgrade. Watch whether the information changes which line you cut or protect.
+**The grid duel.** In the second experiment, crews work independently in real time with fog of war. Is a three-second scouting trip worth delaying a six-second extension? Try scouting Ash after reaching High Mill. Then replay the opening and spend those seconds on a detour or an upgrade. Watch whether the information changes which line you cut or protect.
+
+**The field trial.** [Copper Vale](../copper-vale.prototype.html) now opens on a larger map where you command individual machines. Can a distant deposit pay for a second production line before East takes two bridges? Try spending the first 95 copper on a workshop at home. Then try sending a worker toward a rich vein with a Rover for protection. Compare points by bridge and see what was left undefended. The earlier bot matchup results only cover the simultaneous grid duel.
 
 **A test for every pitch.** Freeze the board just before I commit. Move one opposing piece a single space. Can I give a reason to change a plan that looked good a moment ago? A second test is to let me stick with the risky move. It should sometimes work because you had something better to do than stop me.
 

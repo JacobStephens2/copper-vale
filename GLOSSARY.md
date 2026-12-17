@@ -21,6 +21,22 @@ Exposure to a worse outcome that a player accepts for a chance at a better one. 
 
 ## Copper Vale
 
+### Field trial
+
+**Beacon**<br>
+One of three public power stations on the river crossings. A company claims it by keeping a mobile unit inside the ring without opposition for four seconds. Each second in control contributes one point to the company's total.
+
+**Copper**<br>
+The material workers carry from veins to headquarters or depots. It pays for buildings and recruits. It does not count toward the score.
+
+**Rally point**<br>
+The destination for units trained at a particular building.
+
+**Local sight**<br>
+The area revealed by a company's units, structures and claimed beacons. The camera can move beyond local sight, but the fog hides rival activity there.
+
+### Grid duels
+
 **Order**<br>
 One job for a company's crew. In real time a crew carries out one order at a time and can queue one more. In simultaneous rounds, each company secretly picks one order and both reveal together before income is counted.
 

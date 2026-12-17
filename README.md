@@ -1,12 +1,29 @@
 # Copper Vale
 
-Race a rival electric company for 100 seconds. Reach a mill first, build a second path to keep it lit, or scout the fog and cut the line your rival depends on.
+The flood washed out Copper Vale’s lines. The towns can afford one crew to rebuild before winter. In a six-minute trial on an isolated grid, you run West’s clockwork machines against East for the contract.
 
 **[Open the playable prototype](copper-vale.prototype.html)** in a browser. The entire game is in one local file. It needs no server, installation or account. Closing the page clears the match.
 
-Choose **Learn with Nell** for five short lessons on the live map. Nell pauses for decisions and runs the work at double speed. **Return to my game** restores the match you left.
+Choose **Learn with Nell** to select a worker, haul copper, place a workshop, train a Warden and take your first beacon. Nell pauses for decisions and runs the work at double speed. **Return to game** restores the match you left.
 
-## Real time with fog of war
+## Field trial
+
+Hold a bridge beacon uncontested for four seconds. Each beacon you own earns one point per second until East takes it. The first company to reach 360 wins. If both are short after six minutes, the higher total wins and equal totals draw. Disabling the rival headquarters wins immediately. **Scores** shows how many points each bridge contributed.
+
+| To do this | Use these controls |
+| --- | --- |
+| Select units | Click one, drag a box around several, Shift-click to change the group, or double-click one type. |
+| Give an order | Right-click the ground, copper, a damaged friendly building or a visible rival. You can also choose a command and click its target. Esc cancels targeting. |
+| Build and train | Select a worker, choose a building and click visible ground. Select headquarters to train workers or a workshop to train Rovers and Wardens. Set a rally point to send recruits out. |
+| Move the camera | Pan with the arrow keys, screen edges, middle drag or minimap. Scroll to zoom. C centers the selection. Right-click the minimap to send units. |
+| Find your crew | H selects headquarters, I cycles idle workers, F selects your army. Ctrl plus a number from 1 to 5 saves a group. Press that number to recall it. |
+| Plan | Space pauses both sides. Orders can be given while paused. Switching tabs pauses play. |
+
+A worker carries 12 copper from a regular vein or 24 from a rich one. A depot shortens the return trip and adds five unit slots, up to 18. A watchtower protects a route. Building either ties up a worker and delays recruiting more machines. A Rover can get to a beacon first. A slower Warden can drive it off. Both companies see the terrain and public beacon ownership. Rival machines disappear outside local sight.
+
+## Grid duel with fog of war
+
+Choose **New match → Grid duel · Fog of war** for the 100-second network game. It has a separate five-lesson tutorial. The score adds up every second. The results show both totals at 25-second intervals.
 
 Click a site to start working or choose **Start match** to use the order list. Each crew works independently. Pick another order while busy to queue it. **Pause** stops both crews and lets you plan. Changing tabs or opening a menu pauses the match, too. Music and effects start after interaction and have separate switches.
 
