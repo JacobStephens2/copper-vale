@@ -4,7 +4,7 @@ These results cover the original 12-round game. To reproduce the positions, choo
 
 **Provisional verdict.** Three different bots each won more often against one rival and lost more often against another. The smallest advantage was 113 games out of 2,000. That is enough to warrant playing this map by hand. A person may find a plan that beats all three.
 
-[Open Copper Vale](../../copper-vale.prototype.html) on the local branch `prototype/copper-vale`. The relevant rules and bot decisions are in the first script in that file. Human playtesting is still open.
+[Play Copper Vale](https://games.stephens.page/copper-vale/) or open the [offline game](../../copper-vale.prototype.html) in a browser. The first script in the HTML file contains the rules and bot decisions for simultaneous rounds. Human playtesting is still open.
 
 ## Start with one exposed line
 

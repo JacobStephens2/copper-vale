@@ -1,36 +1,65 @@
 # Copper Vale
 
-The flood washed out Copper Vale’s lines. The towns can hire one company to rebuild before winter. West and East compete on a test grid where each side can trigger outages to see how well the other holds up.
+**[Play in your browser](https://games.stephens.page/copper-vale/)** · [Play offline](#play-offline) · [Design notebook](#design-notebook)
 
-**[Play Copper Vale online](https://games.stephens.page/copper-vale/)** or open the [offline prototype](copper-vale.prototype.html) in a browser. The local file needs no server, installation or account.
+Copper Vale is a **100-second real-time strategy duel**. You command West’s two line crews. A bot runs East.
 
-The [games catalog](https://github.com/JacobStephens2/games/tree/main/src/copper-vale) hosts a separate copy with seeded replays. Its optional [Long Blackout challenge](https://games.stephens.page/copper-vale/?seed=remix:winter) extends cuts from 14 to 20 seconds in Line Crews. Changes to this prototype do not automatically update the catalog.
+A flood knocked out the valley’s power. The towns can hire one company to rebuild before winter, so they’ve set up a trial. Both companies can trigger outages on the test grid. Whoever delivers the most power wins the contract.
 
-Refresh in the same tab to pick up where you left off. Real-time games return paused. Each tab keeps its own match in browser session storage, so closing the tab can clear it. **New match** replaces the current game.
+[![Crew 1 boosts High Mill while Crew 2 cuts the rival line between Ash and Birch. East is building toward Forge.](docs/images/copper-vale.png)](https://games.stephens.page/copper-vale/)
 
-## Line crews · 3D network
+High Mill pays four points a second. Leave a crew there and it can block a cut. Send that crew to connect Ivy and the mill gets a second supply route. Can East get a truck there before you finish?
 
-**Learn with Nell** walks you through a duel in five moves. Try sending Crew 1 to High Mill while Crew 2 scouts Ash. When you see East’s crew move, decide whether to leave Crew 1 guarding the mill or send it to earn more elsewhere.
+## Your first duel
 
-You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match. The final chart shows both sides’ payouts each second. Hover, tap, or focus the chart and use the arrow keys to compare rates.
+Choose **Learn with Nell** for five guided orders, or try this opening yourself.
 
-**Press 1 for Crew 1 or 2 for Crew 2.** Q and W select the same crews. The original A and B shortcuts still work. You can click a marker or a crew card instead. The selected marker turns gold and stays selected across orders. Select the same crew again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
+1. Press **1** and click **High Mill**. Your first order starts the clock.
+2. Press **2** and click **Ash** across the river. Scouting reveals nearby sites and East’s orders for 22 seconds.
+3. Once the survey finishes, look at **Birch**. If its supply line is exposed, click the scissors on the line from Ash. If a guard is waiting, you could send Crew 2 to connect Elm instead.
 
-Hover over a job to preview its route, travel time and consequences. Click to give the order. Your first order starts play. Travel takes 1.8 seconds per road, even across a broken line. A crew must finish its job before moving again. You can queue one follow-up between the two crews. Esc clears it and returns to Auto.
+Every second, each site with a working path to your generator pays its displayed value. The highest **total** at the end wins. A cut stops future income while the site is dark. You keep the points you already earned. Equal scores draw.
 
-When a truck parks, look for the worker in a yellow hard hat. The countdown above the truck and the ring around the site track the work remaining after arrival. When the job ends, the worker returns to the truck. A shield on a friendly site means the crew is guarding it.
+After the duel, hover over the chart, tap it, or use the arrow keys to compare both income rates second by second. **Score breakdown** shows how much each site earned and both totals at 25-second intervals.
 
-| Job | Time after arrival | What changes |
+## Line crew controls
+
+| Action | Control |
+| --- | --- |
+| Select a crew | Press **1** or **2**, click a truck marker, or choose a crew card. Q/W and A/B also work. The selected marker turns gold. |
+| Send the nearest free crew | Choose **Auto** or select the same crew again. |
+| Give an order | Hover over a site or line to preview travel time and consequences. Click to commit. |
+| Queue a job | Give a busy crew its next order. The two crews share one queue slot. Esc clears it and returns to Auto. |
+| Pause and plan | Press Space. Switching tabs also pauses the duel. |
+| Explore the map | Scroll to zoom. Drag, move the pointer to an edge, or use the arrow keys to pan. Home or **Fit map** resets the view. |
+| Adjust audio | The music and effects start after interaction. **Music** and **SFX** have separate switches. |
+
+Each road takes 1.8 seconds to drive, even if its power line is down. A crew finishes its current job before leaving. The worker in a yellow hard hat and the countdown show when work has begun.
+
+| Job | Time on site | What changes |
 | --- | ---: | --- |
 | ＋ Build | 5.2s | Claim a neighboring site and connect every adjacent friendly site. Simultaneous finishes close the site. |
 | ↑ Boost | 4.4s | Add two points per second and refill your cut charge. Each paying site allows one boost. |
-| ? Scout | 2s | Drive to a hidden site or a rival town or relay. Reveal nearby sites and orders for 22 seconds. East keeps ownership. To interrupt power, cut a line. |
-| ✂ Cut | 4.4s | Spend your charge on a visible rival line bordering your grid. It goes down for 14 seconds unless guarded. A loop can keep power flowing. |
-| Guard site | On arrival | An idle crew at a friendly site blocks the first cut on any line touching it, then recovers for five seconds. Sending it away ends its guard. |
+| ? Scout | 2s | Visit a hidden site or an East town or relay. See nearby sites and orders for 22 seconds. Ownership stays the same. |
+| ✂ Cut | 4.4s | Spend a charge to interrupt a visible East line bordering your grid for 14 seconds. A loop can keep the lights on. |
+| Guard site | On arrival | An idle crew on a friendly site blocks one cut on an adjacent line, then recovers for five seconds. Sending it away ends its guard. |
 
-Space pauses both sides for planning. Scroll to zoom, then pan by dragging, using the arrow keys or moving the pointer to a map edge. Home or **Fit map** restores the full board. The 3D board uses a local copy of Three.js r187. If the browser cannot open WebGL 2, the game opens the earlier grid duel.
+## Play offline
 
-## Field trial
+Download [`copper-vale.prototype.html`](copper-vale.prototype.html) using GitHub’s **Download raw file** button. Open the saved file in your browser. It includes the game, graphics, music and Three.js r187. No install, server or account is needed. Browsers without WebGL 2 open the earlier grid duel.
+
+Refresh the same tab to resume a match. Real-time games reopen paused. Saves use browser session storage, so closing the tab can clear your progress. **New match** replaces the current game.
+
+The [hosted edition](https://github.com/JacobStephens2/games/tree/main/src/copper-vale) adds seeded replays and the [Long Blackout challenge](https://games.stephens.page/copper-vale/?seed=remix:winter), where cuts last 20 seconds. That repository publishes the site separately.
+
+## Other ways to play
+
+**New match** offers four modes and three bot rivals. Start with **Line crews** for the 3D duel, try **Field trial** for unit control, or switch to **Simultaneous rounds** to take as long as you like over each move.
+
+<details>
+<summary>Field trial, grid duel and simultaneous rounds</summary>
+
+### Field trial
 
 Choose **New match → Field trial · Units and buildings** for the six-minute game. Nell teaches you to select a worker, haul copper, place a workshop, train a Warden and take your first beacon.
 
@@ -47,7 +76,7 @@ Hold a bridge beacon uncontested for four seconds. Each beacon you own earns one
 
 A worker carries 12 copper from a regular vein or 24 from a rich one. A depot shortens the return trip and adds five unit slots, up to 18. A watchtower protects a route. Building either ties up a worker and delays recruiting more machines. A Rover can get to a beacon first. A slower Warden can drive it off. Both companies see the terrain and public beacon ownership. Rival machines disappear outside local sight.
 
-## Grid duel with fog of war
+### Grid duel with fog of war
 
 Choose **New match → Grid duel · Fog of war** for the 100-second network game. It has a separate five-lesson tutorial. The score adds up every second. The results show both totals at 25-second intervals.
 
@@ -62,17 +91,19 @@ Click a site to start working or choose **Start match** to use the order list. E
 
 Each lit site reveals its neighbors. You can always see your own equipment and both scores. Teal and orange rings show visible work in progress. The bot has the same sight rules. At the end, the fog clears to show how each company built its grid.
 
-## Replay the first experiment
+### Simultaneous rounds
 
 Under **New match**, select **Simultaneous rounds · Open map** for the original untimed duel. Choose **Try a position → Push your luck**. Boost High Mill and reveal. Use **Compare another order** to try connecting Elm against the same cut. The original score stands. All four modes offer three bot rivals.
 
+</details>
+
 ## Design notebook
+
+When is it worth pulling a crew off a profitable site to disrupt your rival? In the early [line crew simulations](docs/research/line-crews.md), expanding and boosting beat the strategies that prioritized early cuts. The open question is whether a player who spots a rival leaving a line unguarded can do better.
 
 - [Six ideas for a shared map](docs/design-space.md) and why the first experiment uses a network
 - [How the strategy games we studied make rival plans readable](docs/research/strategy-precedents.md)
-- [What two traveling crews change and how the bots played](docs/research/line-crews.md)
 - [What hidden orders, a shuffled opening and an optional gamble would each test](docs/research/risk-and-counterplay.md)
 - [Bot results and a suggested playtest for simultaneous rounds](docs/research/copper-vale-playtest.md)
 - [Terms used in this project](GLOSSARY.md)
-
-This is a disposable experiment on the local branch `prototype/copper-vale`. The open question is whether you can tell when to switch strategies, especially when the threat of a cut matters more than the cut itself.
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

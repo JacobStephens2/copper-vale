@@ -4,7 +4,9 @@
 
 **The grid duel.** In the second experiment, crews work independently in real time with fog of war. Is a three-second scouting trip worth delaying a six-second extension? Try scouting Ash after reaching High Mill. Then replay the opening and spend those seconds on a detour or an upgrade. Watch whether the information changes which line you cut or protect.
 
-**The field trial.** [Copper Vale](../copper-vale.prototype.html) now opens on a larger map where you command individual machines. Can a distant deposit pay for a second production line before East takes two bridges? Try spending the first 95 copper on a workshop at home. Then try sending a worker toward a rich vein with a Rover for protection. Compare points by bridge and see what was left undefended. The earlier bot matchup results only cover the simultaneous grid duel.
+**The field trial.** Choose **New match → Field trial** to command individual machines on a larger map. Can a distant deposit pay for a second production line before East takes two bridges? Try spending the first 95 copper on a workshop at home. Then try sending a worker toward a rich vein with a Rover for protection. Compare points by bridge and see what was left undefended. The earlier bot matchup results only cover the simultaneous grid duel.
+
+**The current duel.** [Line crews](research/line-crews.md) returns to the network. Two trucks travel between sites. Sending one on a job gives up its guard duty. Can I tell when it is safe to leave?
 
 **A test for every pitch.** Freeze the board just before I commit. Move one opposing piece a single space. Can I give a reason to change a plan that looked good a moment ago? A second test is to let me stick with the risky move. It should sometimes work because you had something better to do than stop me.
 

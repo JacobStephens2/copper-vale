@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `JacobStephens2/tradeoffs-game` (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `JacobStephens2/copper-vale` (use the `gh` CLI). See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
