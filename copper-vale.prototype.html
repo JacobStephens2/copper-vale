@@ -2588,18 +2588,18 @@
             <div id="linePieces">
               <button
                 id="crewPin00"
-                aria-label="Select crew A"
-                title="Select crew A (Q or 1)"
-                aria-keyshortcuts="Q 1 A"
+                aria-label="Select crew 1"
+                title="Select crew 1 (1 or Q)"
+                aria-keyshortcuts="1 Q A"
                 onclick="lineMode.pick(0)"
-              >A</button>
+              >1</button>
               <button
                 id="crewPin01"
-                aria-label="Select crew B"
-                title="Select crew B (W or 2)"
-                aria-keyshortcuts="W 2 B"
+                aria-label="Select crew 2"
+                title="Select crew 2 (2 or W)"
+                aria-keyshortcuts="2 W B"
                 onclick="lineMode.pick(1)"
-              >B</button>
+              >2</button>
               <b id="crewPin10">E1</b><b id="crewPin11">E2</b>
             </div>
           </div>
@@ -2724,7 +2724,7 @@
         The higher total at 100 seconds wins. Equal totals draw.
       </p>
       <p>
-        <b>Click A or B on the map</b> to direct that crew. Click it again or choose Auto to send the
+        <b>Click 1 or 2 on the map</b> to direct that crew. Click it again or choose Auto to send the
         nearest free crew. Click a site or line to start. Crews travel one road every 1.8s and finish
         each job before moving again.
       </p>
@@ -2745,7 +2745,7 @@
         then recovers for 5s. Use <b>Guard site</b> to move a crew into position.
       </p>
       <p class="small">
-        Press Q or 1 for A, W or 2 for B. Queue one follow-up for either busy crew. Esc clears it.
+        Select crews with 1 and 2 or Q and W. Queue one follow-up for either busy crew. Esc clears it.
         Space pauses. Zoom in to pan with arrows, map edges or dragging. Home fits the map.
       </p>
       <button class="main" onclick="$('lineRules').close()">Back to the valley</button>
@@ -7984,8 +7984,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             move: extend(2),
             east: 0,
             rival: extend(26),
-            ask: 'I’m Nell. I’ve selected A for this lesson. Click High Mill. A starts one road away at Alder. B would need three. In a duel, click A or B to switch crews.',
-            why: 'High Mill pays four points a second. A is staying there, so it guards the mill’s only connection.',
+            ask: 'I’m Nell. I’ve selected Crew 1 at Alder. Click High Mill. Crew 1 is one road away. Crew 2 would need three.',
+            why: 'High Mill pays four points a second. Crew 1 is staying there, so it guards the mill’s only connection.',
           },
           {
             title: 'Read the rival',
@@ -7993,17 +7993,17 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             move: { k: 'scout', i: 15 },
             east: 1,
             rival: { k: 'scout', i: 13 },
-            ask: 'Send B to scout Ash across the lake. While A guards High Mill, B can learn which line carries power to East’s mill.',
+            ask: 'Send Crew 2 to scout Ash across the lake. While Crew 1 guards High Mill, look for the line that powers East’s mill.',
             why: 'For 22 seconds we can see Ash and its neighbors. East’s crew at Low Mill protects the last stretch. The line from Ash to Birch is exposed.',
           },
           {
-            title: 'Let A stand watch',
+            title: 'Let Crew 1 stand watch',
             crew: 1,
             move: cut(15, 21),
             east: 1,
             rival: cut(2, 7),
-            ask: 'Click the scissors between Ash and Birch. Leave A at High Mill. East is about to test our defenses.',
-            why: 'Both companies spent a charge. A blocked their cut and recovered in five seconds. Our cut took Birch and Low Mill offline.',
+            ask: 'Click the scissors between Ash and Birch. Leave Crew 1 at High Mill. East is about to test our defenses.',
+            why: 'Both companies spent a charge. Crew 1 blocked their cut and recovered in five seconds. Our cut took Birch and Low Mill offline.',
           },
           {
             title: 'Give power a detour',
@@ -8011,7 +8011,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             move: extend(6),
             east: 1,
             rival: extend(22),
-            ask: 'A can now leave the mill. Connect Elm to give Alder a way around a cut at Pine. East can also use a relay to reconnect.',
+            ask: 'Crew 1 can now leave the mill. Connect Elm to give Alder a way around a cut at Pine. East can also use a relay to reconnect.',
             why: 'Elm pays nothing. The loop protects six points per second if East cuts Alder from Pine. A cut closer to High Mill would still matter.',
           },
           {
@@ -8020,11 +8020,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             move: { k: 'boost', i: 2 },
             east: 0,
             rival: { k: 'boost', i: 26 },
-            ask: 'Click High Mill again. A will travel back and boost the mill. That earns two more per second and refills our charge.',
-            why: 'Now we have an income of eight per second. A guards the mill and B is close to East. In a full match, see how long you can afford to keep A there.',
+            ask: 'Click High Mill again. Crew 1 will travel back and boost the mill. That earns two more per second and refills our charge.',
+            why: 'Now we have an income of eight per second. Crew 1 guards the mill and Crew 2 is close to East. In a full match, see how long you can afford to guard the mill.',
           },
         ]
-        const id = (c) => (game.teams[0].indexOf(c) ? 'B' : 'A')
+        const crewName = (n) => 'Crew ' + (n + 1)
         function stopPan() {
           keys.clear()
           panX = panY = vx = vy = 0
@@ -8073,7 +8073,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           feedback =
             selected < 0
               ? 'Auto · Nearest free crew'
-              : 'Crew ' + id(crew) + (crew.job ? ' · Queue a follow-up.' : ' · Choose a site or line.')
+              : crewName(n) + (crew.job ? ' · Queue a follow-up.' : ' · Choose a site or line.')
           sound.play('pick')
           controls()
           counts()
@@ -8114,7 +8114,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               ? 'Choose one of your sites to guard.'
               : feedback ||
                 game.events[0]?.text ||
-                'Select A with Q or 1, B with W or 2. Click ＋ to build or ? to scout.'
+                'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.'
             el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
@@ -8123,7 +8123,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             el.textContent = 'That crew is already in position.'
             return
           }
-          const { c, j, wait, eta } = a
+          const { c, n, j, wait, eta } = a
           terrain.trace(j)
           const { k, i } = focus
           const gain = sites[i]?.[2]
@@ -8147,9 +8147,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const guard = L.watching(game, 0, c.at)
           const warning =
             !wait && guard && !game.teams[0].some((o) => o !== c && !o.job && o.at === c.at)
-              ? ' ' + id(c) + ' stops guarding ' + point(c.at) + '.'
+              ? ' ' + crewName(n) + ' stops guarding ' + point(c.at) + '.'
               : ''
-          el.innerHTML = `<strong>${id(c)} · ${L.label(j)} · ${(eta / 10).toFixed(1)}s</strong>${wait ? 'Queued · ' : ''}${(j.travel / 10).toFixed(1)}s travel + ${((j.total - j.travel) / 10).toFixed(1)}s work. ${eta > L.limit - game.t ? 'Too late to finish.' : benefit + warning}`
+          el.innerHTML = `<strong>${crewName(n)} · ${L.label(j)} · ${(eta / 10).toFixed(1)}s</strong>${wait ? 'Queued · ' : ''}${(j.travel / 10).toFixed(1)}s travel + ${((j.total - j.travel) / 10).toFixed(1)}s work. ${eta > L.limit - game.t ? 'Too late to finish.' : benefit + warning}`
         }
         function give(m) {
           if (!m || game.t === L.limit) return
@@ -8172,9 +8172,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             else if (a.eta > L.limit - game.t) feedback = 'Too late for that order to finish.'
             else if (a.wait) {
               queue = queue && same(queue.m, m) && queue.n === a.n ? null : { m, n: a.n }
-              feedback = queue ? 'Queued for ' + id(a.c) + ' · ' + L.label(m) : 'Queue cleared.'
+              feedback = queue ? 'Queued for ' + crewName(a.n) + ' · ' + L.label(m) : 'Queue cleared.'
             } else if (L.send(game, 0, a.c, m)) {
-              feedback = id(a.c) + ' · ' + L.label(m)
+              feedback = crewName(a.n) + ' · ' + L.label(m)
               if (!started) toggle()
             } else feedback = 'That order is no longer available.'
             posting = false
@@ -8224,7 +8224,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               breakdown()
           } else {
             $('lineInfo').innerHTML = started
-              ? `<div class="eyebrow">Line crews · ${game.cuts[0] ? '⚡ Charged' : 'Boost to recharge'}</div><h3>${posting ? 'Post a guard' : selected < 0 ? (game.teams[0].every((c) => c.job) ? 'Queue a follow-up' : 'Nearest free crew') : 'Crew ' + (selected ? 'B' : 'A') + ' selected'}</h3>`
+              ? `<div class="eyebrow">Line crews · ${game.cuts[0] ? '⚡ Charged' : 'Boost to recharge'}</div><h3>${posting ? 'Post a guard' : selected < 0 ? (game.teams[0].every((c) => c.job) ? 'Queue a follow-up' : 'Nearest free crew') : crewName(selected) + ' selected'}</h3>`
               : '<div class="eyebrow">The winter contract</div><h2>Keep the lights on</h2><p>After the flood, the towns will hire one company. Test each other’s grids with outages. Each lit site pays its number every second. Can two crews beat East in 100 seconds?</p>'
           }
           $('crewList').innerHTML = end
@@ -8246,7 +8246,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                     : guard
                       ? '⬟ Guarding adjacent lines'
                       : 'Ready to travel'
-                  return `<button id="crewSelect${n}" aria-pressed="${selected === n}" onclick="lineMode.pick(${n})" ${training ? 'disabled' : ''}><b>${id(c)}</b>${status}<small>${next || task} <span id="remaining${n}"></span></small>${j ? '<div class="track"><i id="progress' + n + '"></i></div>' : ''}</button>`
+                  return `<button id="crewSelect${n}" aria-pressed="${selected === n}" onclick="lineMode.pick(${n})" ${training ? 'disabled' : ''}><b>${crewName(n)}</b> ${status}<small>${next || task} <span id="remaining${n}"></span></small>${j ? '<div class="track"><i id="progress' + n + '"></i></div>' : ''}</button>`
                 })
                 .join('')
           game.teams[0].forEach((c, n) => {
@@ -8563,6 +8563,10 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           queue = lastEvent = null
           if (snapshot) {
             ;({ game, returnTo, step, started, review, selected, posting, queue, lag, feedback } = snapshot)
+            // Older tabs may have saved a notification with a lettered crew name.
+            feedback = feedback.replace(/^(?:Crew |(Queued for ))?([AB]) · /, (_, prefix, letter) =>
+              (prefix || '') + crewName(letter === 'A' ? 0 : 1) + ' · ',
+            )
             lastEvent = game.events[0]
             $('tour').textContent = step < 0 ? 'Tutorial' : 'Exit tutorial'
             terrain.restoreCamera(snapshot.camera)

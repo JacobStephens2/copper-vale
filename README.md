@@ -8,11 +8,11 @@ Refresh in the same tab to pick up where you left off. Real-time games return pa
 
 ## Line crews · 3D network
 
-**Learn with Nell** walks you through a duel in five moves. Try sending A to High Mill while B scouts Ash. When you see East’s crew move, decide whether to leave A guarding the mill or send it to earn more elsewhere.
+**Learn with Nell** walks you through a duel in five moves. Try sending Crew 1 to High Mill while Crew 2 scouts Ash. When you see East’s crew move, decide whether to leave Crew 1 guarding the mill or send it to earn more elsewhere.
 
 You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match.
 
-**Press Q or 1 for crew A, W or 2 for crew B.** The A and B keys also work. You can click a marker or a crew card instead. The selected marker turns gold and stays selected across orders. Select the same crew again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
+**Press 1 for Crew 1 or 2 for Crew 2.** Q and W select the same crews. The original A and B shortcuts still work. You can click a marker or a crew card instead. The selected marker turns gold and stays selected across orders. Select the same crew again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
 
 Hover over a job to preview its route, travel time and consequences. Click to give the order. Your first order starts play. Travel takes 1.8 seconds per road, even across a broken line. A crew must finish its job before moving again. You can queue one follow-up between the two crews. Esc clears it and returns to Auto.
 

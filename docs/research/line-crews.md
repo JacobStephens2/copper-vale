@@ -14,9 +14,9 @@ With Alder and High Mill lit, West earns six points per second. Test a cut on th
 
 | West’s decision | Outcome when East’s cut resolves |
 | --- | --- |
-| Leave A at High Mill | A blocks it, then recovers for five seconds. Income stays at six. |
-| Send A to scout | The mill goes dark. Income drops to two for up to 14 seconds, a potential loss of 56 points. |
-| Send A away and bring B from Pine to Alder in time | B blocks it. Income stays at six. Both crews are committed. |
+| Leave Crew 1 at High Mill | Crew 1 blocks it, then recovers for five seconds. Income stays at six. |
+| Send Crew 1 to scout | The mill goes dark. Income drops to two for up to 14 seconds, a potential loss of 56 points. |
+| Send Crew 1 away and bring Crew 2 from Pine to Alder in time | Crew 2 blocks it. Income stays at six. Both crews are committed. |
 | Build Ivy before the cut | The line breaks. The mill stays lit through Ivy and income stays at eight, including Ivy’s two. |
 
 This establishes that position changes the outcome. The next question is whether a person can spot the opportunity in time and whether they sometimes prefer to accept the outage.
@@ -37,4 +37,4 @@ The next run used 40 seeds per matchup, 0 through 39. West reconsidered once per
 
 Growth won most often in each column. Early disruption cost the attacker considerable travel and future income. In a second batch on seeds 40 through 79, a script that valued cuts more as the clock ran down, favored loops after 30 seconds and responded to visible cuts won 16, 27 and 21 games respectively. Growth won 18, 27 and 24. Each company’s site contributions summed to its final score throughout.
 
-These are scripted openings and responses. None establishes a balanced cycle of counters. A useful human playtest would offer the same exposed mill twice, once with East’s nearest crew guarding and once with it traveling away. Ask which job the player chooses for B, and what they expect that decision to cost.
+These are scripted openings and responses. None establishes a balanced cycle of counters. A useful human playtest would offer the same exposed mill twice, once with East’s nearest crew guarding and once with it traveling away. Ask which job the player chooses for Crew 2, and what they expect that decision to cost.
