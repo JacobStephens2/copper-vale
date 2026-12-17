@@ -2,7 +2,9 @@
 
 The flood washed out Copper Vale’s lines. The towns can hire one company to rebuild before winter. West and East compete on a test grid where each side can trigger outages to see how well the other holds up.
 
-**[Open the playable prototype](copper-vale.prototype.html)** in a browser. The entire game is in one local file. It needs no server, installation or account.
+**[Play Copper Vale online](https://games.stephens.page/copper-vale/)** or open the [offline prototype](copper-vale.prototype.html) in a browser. The local file needs no server, installation or account.
+
+The [games catalog](https://github.com/JacobStephens2/games/tree/main/src/copper-vale) hosts a separate copy with seeded replays. Its optional [Long Blackout challenge](https://games.stephens.page/copper-vale/?seed=remix:winter) extends cuts from 14 to 20 seconds in Line Crews. Changes to this prototype do not automatically update the catalog.
 
 Refresh in the same tab to pick up where you left off. Real-time games return paused. Each tab keeps its own match in browser session storage, so closing the tab can clear it. **New match** replaces the current game.
 
