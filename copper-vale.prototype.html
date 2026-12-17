@@ -1996,6 +1996,35 @@
         border-color: #123837;
         box-shadow: 0 0 0 2px #ffda80, 0 3px 6px #12252b80;
       }
+      #linePieces [data-work] {
+        z-index: 7;
+      }
+      #linePieces [data-work]::after {
+        content: attr(data-work);
+        position: absolute;
+        pointer-events: none;
+        right: calc(100% + 6px);
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 3px 7px 6px;
+        border-radius: 5px;
+        background: linear-gradient(var(--sun), var(--sun)) left bottom / var(--done) 3px no-repeat,
+          #0e292cef;
+        color: #fff5d8;
+        font: 700 12px/1.2 system-ui;
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 1px 4px #10242677;
+      }
+      #linePieces .workRight::after {
+        left: calc(100% + 6px);
+        right: auto;
+      }
+      @media (max-width: 620px) {
+        #linePieces [data-work]::after {
+          font-size: 10px;
+          padding: 2px 4px 5px;
+        }
+      }
       #lineFooter {
         padding-inline: 6px;
         color: var(--muted);
@@ -7602,6 +7631,122 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             part('axle', '#d8be87', -10, 16, sign * 6.2, 6, 6, 1)
           }
         }
+        const activity = {
+          extend: 'Building',
+          boost: 'Boosting',
+          scout: 'Scouting',
+          cut: 'Cutting',
+          reset: 'Recovering',
+        }
+        // Use the simulation clock so the crew, meter and effects all freeze together.
+        function workSite(job, p, site, u, w, elapsed, progress) {
+          const draw = moving.put
+          const dir = p ? -1 : 1
+          const cx = x(site),
+            cz = z(site)
+          const color = job.k === 'cut' ? '#ff713d' : job.k === 'scout' ? '#88efff' : '#ffda51'
+          const beat = (elapsed * 1.6) % 1
+          const strike = Math.sin(beat * Math.PI) ** 2
+          const walking = Math.min(1, elapsed * 2.5)
+          const px = u + dir * 9 + (cx - dir * 26 - u - dir * 9) * walking
+          const pz = w + 11 + (cz + 16 - w - 11) * walking
+          const lean = job.k === 'scout' ? 0 : 1 - strike
+          // Worker in overalls, reflective vest, boots and hard hat.
+          for (const sign of [-1, 1]) {
+            const foot = px + sign * 2.5
+            const step = sign * Math.sin(elapsed * 23) * (1 - walking)
+            draw('box', '#243841', foot, 6, pz + step * 4, 4, 9, 5)
+            draw('box', '#252f32', foot + dir, 2, pz + 1 + step * 4, 4.5, 4, 6)
+          }
+          draw('box', side[p], px, 13 - lean, pz, 10, 11, 7, 0, 0, -dir * lean * 0.23)
+          draw('box', '#ffe178', px, 13 - lean, pz + 3.6, 10, 2, 1)
+          const hx = px + dir * lean * 2
+          draw('knob', '#bf7644', hx, 21 - lean, pz, 10, 11, 10)
+          draw('post', '#ed9423', hx + dir, 24 - lean, pz, 14, 2, 13)
+          draw('knob', '#ffd349', hx, 25 - lean, pz, 13, 8, 12)
+          // Lit studs around the foundation show the portion already finished.
+          const radius = job.k === 'scout' ? 26 + beat * 18 : p ? 33 : 28
+          for (let i = 0; i < 24; i++) {
+            const angle = (i * Math.PI) / 12
+            const hot = i <= progress * 24
+            draw(
+              'box',
+              hot ? color : side[p],
+              cx + Math.sin(angle) * radius,
+              10,
+              cz - Math.cos(angle) * radius,
+              5,
+              2.5,
+              3,
+              0,
+              -angle,
+            )
+          }
+          if (job.k === 'scout') {
+            draw('box', colors.dark, px + dir * 7, 18, pz + 2, 3, 15, 4)
+            draw('post', colors.dark, px + dir * 7, 28, pz + 2, 1.6, 11, 1.6)
+            draw('knob', color, px + dir * 7, 34, pz + 2, 5, 5, 5)
+            return
+          }
+          // The gloved arm raises and lowers a tool at the connection box.
+          const boxX = cx - dir * 14,
+            boxZ = cz + 16
+          draw('box', colors.dark, boxX, 12, boxZ, 8, 8, 7)
+          draw('box', color, boxX, 16, boxZ, 7, 2, 6)
+          const lift = walking * strike
+          draw('box', side[p], px + dir * 4, 14 + lift * 3, pz + 4, 9, 4, 4, 0, 0, dir * lift * 0.75)
+          draw('knob', colors.wood, px + dir * 8, 14 + lift * 6, pz + 4, 5, 5, 5)
+          draw(
+            'box',
+            '#663d22',
+            px + dir * (10 - lift * 2),
+            16 + lift * 7,
+            pz + 4,
+            2.5,
+            9,
+            2.5,
+            0,
+            0,
+            -dir * (1 - lift),
+          )
+          draw(
+            'box',
+            '#d2e1de',
+            px + dir * (13 - lift * 5),
+            18 + lift * 10,
+            pz + 4,
+            6,
+            4,
+            5,
+            0,
+            0,
+            dir * lift * 0.5,
+          )
+          if (walking === 1 && beat < 0.48) {
+            const t = beat / 0.48
+            for (let i = 0; i < 6; i++) {
+              const a = (i * Math.PI) / 3
+              const size = 3.8 - 2.6 * t
+              draw(
+                'knob',
+                i % 2 ? color : '#fff8cc',
+                boxX + Math.cos(a) * t * 14,
+                19 + 34 * t * (1 - t) + i * t * 2,
+                boxZ + Math.sin(a) * t * 11,
+                size,
+                size,
+                size,
+              )
+            }
+          }
+          if (job.k === 'cut') {
+            const far = links[job.i].find((i) => i !== site)
+            for (let i = 0; i < 4; i++) {
+              const f = 0.14 + ((beat + i / 4) % 1) * 0.65
+              draw('knob', color, cx + (x(far) - cx) * f, 13, cz + (z(far) - cz) * f, 6, 6, 6)
+            }
+          }
+        }
         function drawCrew(s, v, p, n, c, time, frac) {
           const el = $('crewPin' + p + n)
           const visible = !p || v.rivals.some((r) => r.c === c)
@@ -7621,12 +7766,25 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const u = x(from) + (x(to) - x(from)) * k - direction * 44 * offset
           const w = z(from) + (z(to) - z(from)) * k + (n ? 10 : -9) * offset
           const job = c.job
-          const working = job && job.spent >= job.travel && job.k !== 'reset'
+          const arrived = job && job.spent >= job.travel
+          const working = arrived && job.k !== 'reset'
           const flash = working && Math.sin(time * 9) > 0
           truck(p, u, w, heading, driving ? time * 14 : 0, flash)
           place(el, u, 51, w)
           const top = parseFloat(el.style.top)
           if (top < 18 && top > -28 * scale) el.style.top = '18px'
+          if (!arrived) {
+            if (el.hasAttribute('data-work')) el.removeAttribute('data-work')
+            return
+          }
+          const elapsed = job.spent - job.travel + frac
+          const progress = elapsed / (job.total - job.travel)
+          const label = activity[job.k] + ' · ' + seconds(job.total - job.spent)
+          if (el.dataset.work !== label) el.dataset.work = label
+          el.style.setProperty('--done', progress * 100 + '%')
+          const left = parseFloat(el.style.left)
+          el.classList.toggle('workRight', left < 130 || (p === 1 && left < width - 130))
+          if (working) workSite(job, p, from, u, w, elapsed / 10, progress)
         }
         let previewOrder = null
         function render(time, frac) {

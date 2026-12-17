@@ -16,6 +16,8 @@ You have **100 seconds**. Every second, each site with an unbroken path to your 
 
 Hover over a job to preview its route, travel time and consequences. Click to give the order. Your first order starts play. Travel takes 1.8 seconds per road, even across a broken line. A crew must finish its job before moving again. You can queue one follow-up between the two crews. Esc clears it and returns to Auto.
 
+When a truck parks, look for the worker in a yellow hard hat. The countdown above the truck and the ring around the site track the work remaining after arrival. When the job ends, the worker returns to the truck. A shield on a friendly site means the crew is guarding it.
+
 | Job | Time after arrival | What changes |
 | --- | ---: | --- |
 | ＋ Build | 5.2s | Claim a neighboring site and connect every adjacent friendly site. Simultaneous finishes close the site. |
