@@ -7278,6 +7278,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           box: new T.BoxGeometry(1, 1, 1),
           cone: new T.ConeGeometry(0.5, 1, 7),
           post: new T.CylinderGeometry(0.5, 0.5, 1, 12),
+          axle: new T.CylinderGeometry(0.5, 0.5, 1, 12).rotateX(Math.PI / 2),
           knob: new T.DodecahedronGeometry(0.5),
           roof: new T.CylinderGeometry(0.12, 0.63, 1, 4),
           hill: new T.ConeGeometry(0.55, 1, 6),
@@ -7319,7 +7320,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         }
         const base = batch(2500),
           towns = batch(850),
-          moving = batch(190)
+          moving = batch(320)
         const rng = random(4937),
           rand = (a, b) => a + (b - a) * rng()
         const waterX = (v) => 10 * Math.sin(v / 48) - 5 * Math.cos(v / 31)
@@ -7401,6 +7402,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             add('post', '#e3cf96', x(i), 4, z(i), 53, 4, 53)
           }
         function pine(u, v, h) {
+          // Leave room to park a service truck beside each site.
+          if (sites.some((_, i) => Math.abs(u - x(i)) < 68 && Math.abs(v - z(i)) < 35)) return
           add('post', '#7a975a', u + 3, 1, v - 3, h * 0.72, 0.3, h * 0.55)
           add('post', '#845a36', u, h * 0.17, v, 3, h * 0.35, 3)
           add('cone', rng() < 0.6 ? '#215b4d' : '#347664', u, h * 0.54, v, h * 0.58, h * 0.82, h * 0.58)
@@ -7534,6 +7537,97 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           towns.flush()
         }
+        // Local +X is the front of the truck. Park facing the work site.
+        function truck(p, u, w, heading, roll, beacon) {
+          const cos = Math.cos(heading),
+            sin = Math.sin(heading)
+          const paint = side[p],
+            trim = '#ffefc6',
+            tire = '#15242c',
+            glass = '#244555'
+          function part(shape, tint, a, y, b, length, height, depth) {
+            moving.put(
+              shape,
+              tint,
+              u + a * cos + b * sin,
+              y,
+              w + b * cos - a * sin,
+              length,
+              height,
+              depth,
+              0,
+              heading,
+            )
+          }
+          const box = (...args) => part('box', ...args)
+          // Chassis, tires and rotating wheel pins.
+          box(tire, 0, 7, 0, 37, 5, 16)
+          for (const axle of [-12, 12])
+            for (const sign of [-1, 1]) {
+              part('axle', tire, axle, 5, sign * 8.7, 10, 10, 4)
+              part('axle', '#b0bab2', axle, 5, sign * 10.9, 5, 5, 0.8)
+              box(
+                tire,
+                axle + Math.sin(roll) * 1.3,
+                5 + Math.cos(roll) * 1.3,
+                sign * 11.4,
+                1.5,
+                1.5,
+                0.5,
+              )
+            }
+          // Short hood, split windshield and enamel cab.
+          box(paint, 10, 11, 0, 19, 7, 18)
+          box(glass, 7, 17, 0, 12, 7, 16)
+          box('#6cabae', 13.1, 17.7, 0, 0.5, 5, 15)
+          box(paint, 13.5, 17.7, 0, 0.6, 6, 1)
+          for (const sign of [-1, 1]) {
+            box(paint, 12.5, 17, sign * 8, 1.5, 7, 1.5)
+            box(paint, 1, 17, sign * 8, 2, 7, 1.5)
+            box(trim, 10, 12, sign * 9.1, 18, 1.8, 0.6)
+            box('#ffef8e', 20, 11, sign * 6, 1.5, 3.8, 3.8)
+          }
+          box(trim, 7, 21, 0, 15.5, 2.8, 19)
+          box('#9ba9a3', 20, 7, 0, 2.5, 3, 19)
+          box(tire, 20, 11, 0, 1, 4, 7)
+          part('post', '#613e27', 6, 23, 0, 6, 2, 6)
+          part('post', beacon ? '#fff37b' : '#ee8116', 6, 25, 0, 5, 4.5, 5)
+          // A copper cable reel rides between the two rails in the open bed.
+          box(paint, -9.5, 10, 0, 20, 4, 17)
+          part('axle', '#d98139', -10, 16, 0, 11, 11, 10)
+          for (const sign of [-1, 1]) {
+            box(paint, -9.5, 13, sign * 8, 20, 5, 2)
+            box(trim, -9.5, 15.5, sign * 8, 20, 1.2, 2)
+            part('axle', '#704427', -10, 16, sign * 5.3, 14, 14, 1.5)
+            part('axle', '#d8be87', -10, 16, sign * 6.2, 6, 6, 1)
+          }
+        }
+        function drawCrew(s, v, p, n, c, time, frac) {
+          const el = $('crewPin' + p + n)
+          const visible = !p || v.rivals.some((r) => r.c === c)
+          el.hidden = !visible
+          if (!visible) return
+
+          const { from, to, mix } = LineGame.location(c)
+          const driving = from !== to
+          const k = driving ? Math.min(1, mix + frac / LineGame.leg) : 0
+          const direction = p ? -1 : 1
+          const parked = p ? Math.PI + 0.43 : -0.43
+          const turn = -Math.atan2(z(to) - z(from), x(to) - x(from)) - parked
+          const onRoad = Math.min(1, k * 4, (1 - k) * 4)
+          const heading = parked + Math.atan2(Math.sin(turn), Math.cos(turn)) * onRoad
+          // Ease out of the parking spot, follow the road and pull in beside the destination.
+          const offset = 1 - 0.78 * Math.sin(Math.PI * k) ** 2
+          const u = x(from) + (x(to) - x(from)) * k - direction * 44 * offset
+          const w = z(from) + (z(to) - z(from)) * k + (n ? 10 : -9) * offset
+          const job = c.job
+          const working = job && job.spent >= job.travel && job.k !== 'reset'
+          const flash = working && Math.sin(time * 9) > 0
+          truck(p, u, w, heading, driving ? time * 14 : 0, flash)
+          place(el, u, 51, w)
+          const top = parseFloat(el.style.top)
+          if (top < 18 && top > -28 * scale) el.style.top = '18px'
+        }
         let previewOrder = null
         function render(time, frac) {
           const s = current,
@@ -7577,24 +7671,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             draw('knob', bright[p], x(a) + (x(b) - x(a)) * k, 10, z(a) + (z(b) - z(a)) * k, 6, 5, 6)
           }
           for (const [p, team] of s.teams.entries())
-            for (const [n, c] of team.entries()) {
-              const { from, to, mix } = LineGame.location(c)
-              const onMap = !p || v.rivals.some((r) => r.c === c)
-              const el = $('crewPin' + p + n)
-              el.hidden = !onMap
-              if (!onMap) continue
-              const k = Math.min(1, mix + frac / LineGame.leg)
-              const u = x(from) + (x(to) - x(from)) * k + (p ? 1 : -1) * (n ? 31 : 29)
-              const w = z(from) + (z(to) - z(from)) * k + (n ? 13 : -13)
-              const y = 12 + Math.sin(time * 6 + n) * 0.7
-              draw('post', colors.dark, u, y - 4, w, 18, 8, 18)
-              draw('box', side[p], u, y + 5, w, 18, 16, 15)
-              draw('box', colors.dark, u, y + 8, w + 6, 15, 8, 6)
-              draw('post', p ? '#f39159' : '#f8c14f', u, y + 14, w, 23, 5, 21)
-              draw('knob', p ? '#e26431' : '#f5b03f', u, y + 16, w, 19, 11, 19)
-              for (const dx of [-4, 4]) draw('box', bright[p], u + dx, y + 8, w + 10, 3, 4, 2)
-              place(el, u, y + 34, w)
-            }
+            for (const [n, c] of team.entries()) drawCrew(s, v, p, n, c, time, frac)
           separateCrewPins()
           if (previewOrder) {
             const path = previewOrder.path
