@@ -22,7 +22,7 @@ When a truck parks, look for the worker in a yellow hard hat. The countdown abov
 | --- | ---: | --- |
 | ＋ Build | 5.2s | Claim a neighboring site and connect every adjacent friendly site. Simultaneous finishes close the site. |
 | ↑ Boost | 4.4s | Add two points per second and refill your cut charge. Each paying site allows one boost. |
-| ? Scout | 2s | Reveal a hidden site and its neighbors for 22 seconds. See orders while rivals are traveling there. |
+| ? Scout | 2s | Drive to a hidden site or a rival town or relay. Reveal nearby sites and orders for 22 seconds. East keeps ownership. To interrupt power, cut a line. |
 | ✂ Cut | 4.4s | Spend your charge on a visible rival line bordering your grid. It goes down for 14 seconds unless guarded. A loop can keep power flowing. |
 | Guard site | On arrival | An idle crew at a friendly site blocks the first cut on any line touching it, then recovers for five seconds. Sending it away ends its guard. |
 

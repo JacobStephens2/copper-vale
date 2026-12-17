@@ -1917,7 +1917,7 @@
         border-width: 2px;
         z-index: 2;
       }
-      #lineTargets button:not(.eastPin, .westPin, .mistPin, .wire) {
+      #lineTargets button:not(.eastPin, .westPin, .mistPin, .wire, .sleeping) {
         background: #fff7d9;
       }
       #lineTargets .millPin:not(.westPin, .eastPin, .sleeping) {
@@ -2733,8 +2733,9 @@
         closes it. <b>↑ Boost</b> once per paying site in 4.4s for +2/s and a fresh charge.
       </p>
       <p>
-        <b>? Scout</b> in 2s to see a site, its neighbors and orders there for 22s. Your lit grid
-        normally reveals only adjacent sites and work in progress.
+        <b>? Scout</b> a hidden site or an East site. Roads are public, so you can drive to rival
+        towns and relays. A 2s survey reveals nearby sites and orders for 22s. East keeps the site.
+        To disrupt its income, look for ✂ on a line.
       </p>
       <p>
         <b>✂ Cut</b> a visible rival line bordering your grid. Spend a charge to cut power for 14s after
@@ -7088,7 +7089,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             (m) => m.k !== 'hold' && (m.k !== 'cut' || links[m.i].every((i) => seen.has(i))),
           )
           sites.forEach((_, i) => {
-            if (i !== 14 && !seen.has(i)) available.push({ k: 'scout', i })
+            if (i !== 14 && (!seen.has(i) || s.owner[i] === 1 - p)) available.push({ k: 'scout', i })
             if (s.owner[i] === p) available.push({ k: 'watch', i })
           })
           const legal = available.filter((m) => !s.teams[p].some((c) => same(c.job, m)))
@@ -7203,7 +7204,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               if (attitude === 2 && v.rate < 10 && sites[i][2]) value += 2
               if (allies.some(([n]) => !v.lit.has(n))) value += 10
             } else if (k === 'scout') {
-              if (s.t < s.scoutAt || !s.cuts[1] || s.teams[1].some((b) => b.job?.k === 'scout')) continue
+              if (v.seen.has(i) || s.t < s.scoutAt || !s.cuts[1]) continue
+              if (s.teams[1].some((b) => b.job?.k === 'scout')) continue
               const frontier = near[i].filter(([n]) => v.seen.has(n) && s.owner[n] === 0)
               if (!frontier.length) continue
               value = 2 + frontier.length + (attitude === 2 ? 2 : 0)
@@ -8212,7 +8214,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const estimate = k === 'cut' ? L.exposure(game, view, i, 1) : 0
           const benefit =
             k === 'scout'
-              ? 'Reveal this site and its neighbors for 22s.'
+              ? view.seen.has(i)
+                ? 'East keeps this site. See nearby orders for 22s. Use ✂ on a line to cut power.'
+                : 'Reveal this site and its neighbors for 22s.'
               : k === 'watch'
                 ? 'Guard all lines touching this site while idle.'
                 : k === 'cut'
@@ -8391,7 +8395,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               (guarding ? '<span class="shield">⬟</span>' : '') +
               (idx < 0
                 ? ''
-                : { extend: '＋', boost: '↑', watch: guarding ? '' : '⬟' }[currentMoves[idx].k] || '')
+                : { extend: '＋', boost: '↑', watch: guarding ? '' : '⬟', scout: p === 1 ? '? ' : '' }[currentMoves[idx].k] || '')
             tagPin(
               idx,
               cls,
