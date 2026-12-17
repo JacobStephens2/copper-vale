@@ -1960,7 +1960,7 @@
         color: #ffde8b;
         margin-right: 2px;
       }
-      #linePieces b {
+      #linePieces > * {
         border: 2px solid #b8fff2;
         border-radius: 14px;
         background: #105a53;
@@ -1971,14 +1971,30 @@
         z-index: 1;
         line-height: 1.45;
       }
-      #linePieces b:nth-child(n + 3) {
+      #linePieces b {
         background: #a74627;
         border-color: #ffc599;
       }
-      #linePieces b.readyPin {
+      #linePieces button {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        font-weight: 800;
+        z-index: 7;
+        opacity: 1;
+      }
+      #linePieces button:enabled {
+        pointer-events: auto;
+      }
+      #linePieces button:is(:enabled:hover, :focus-visible) {
+        outline: 2px solid var(--sun);
+        outline-offset: 2px;
+      }
+      #linePieces button[aria-pressed='true'] {
         background: #ffda80;
         color: #173a32;
         border-color: #123837;
+        box-shadow: 0 0 0 2px #ffda80, 0 3px 6px #12252b80;
       }
       #lineFooter {
         padding-inline: 6px;
@@ -2223,6 +2239,11 @@
         #linePieces b {
           font-size: 10px;
           padding: 0 3px;
+        }
+        #linePieces button {
+          width: 22px;
+          height: 22px;
+          font-size: 12px;
         }
       }
       @media (max-width: 800px) and (orientation: portrait), (max-width: 620px) {
@@ -2536,8 +2557,19 @@
             <div id="lineTargets" role="group" aria-label="Sites and lines"></div>
             <div id="lineAlert" role="status" hidden></div>
             <div id="linePieces">
-              <b id="crewPin00">A</b><b id="crewPin01">B</b><b id="crewPin10">E1</b
-              ><b id="crewPin11">E2</b>
+              <button
+                id="crewPin00"
+                aria-label="Select crew A"
+                title="Select crew A (1)"
+                onclick="lineMode.pick(0)"
+              >A</button>
+              <button
+                id="crewPin01"
+                aria-label="Select crew B"
+                title="Select crew B (2)"
+                onclick="lineMode.pick(1)"
+              >B</button>
+              <b id="crewPin10">E1</b><b id="crewPin11">E2</b>
             </div>
           </div>
           <aside id="linePanel" aria-label="Crew orders">
@@ -2661,8 +2693,9 @@
         The higher total at 100 seconds wins. Equal totals draw.
       </p>
       <p>
-        <b>Click a label.</b> The nearest free crew takes the job. Crews travel one road every 1.8s. The
-        first order starts play. A job commits its crew until it finishes.
+        <b>Click A or B on the map</b> to direct that crew. Click it again or choose Auto to send the
+        nearest free crew. Click a site or line to start. Crews travel one road every 1.8s and finish
+        each job before moving again.
       </p>
       <p>
         <b>＋ Build</b> in 5.2s. Link all adjacent friendly sites. First to finish claims it. A tie
@@ -7540,6 +7573,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               for (const dx of [-4, 4]) draw('box', bright[p], u + dx, y + 8, w + 10, 3, 4, 2)
               place(el, u, y + 34, w)
             }
+          separateCrewPins()
           if (previewOrder) {
             const path = previewOrder.path
             for (let i = 1; i < path.length; i++) {
@@ -7567,6 +7601,21 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           v3.set(u, y, w).project(cam)
           el.style.left = (1 + v3.x) * 0.5 * width + 'px'
           el.style.top = (1 - v3.y) * 0.5 * height + 'px'
+        }
+        // Crews can share a site. Separate their clickable markers in screen space at any zoom.
+        function separateCrewPins() {
+          const a = $('crewPin00').style
+          const b = $('crewPin01').style
+          const gap = innerWidth <= 925 ? 26 : 32
+          const dx = parseFloat(a.left) - parseFloat(b.left)
+          if (Math.abs(dx) >= gap) return
+          const ay = parseFloat(a.top)
+          const by = parseFloat(b.top)
+          const spacing = Math.sqrt(gap * gap - dx * dx)
+          if (Math.abs(ay - by) < spacing) {
+            const upper = ay <= by ? a : b
+            upper.top = Math.max(ay, by) - spacing + 'px'
+          }
         }
         function align() {
           $('lineTargets').style.setProperty('--hit', Math.round(scale * 52) + 'px')
@@ -7671,7 +7720,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             move: extend(2),
             east: 0,
             rival: extend(26),
-            ask: 'I’m Nell. The valley needs power before winter. Click High Mill. A starts one road away at Alder. B would need three.',
+            ask: 'I’m Nell. I’ve selected A for this lesson. Click High Mill. A starts one road away at Alder. B would need three. In a duel, click A or B to switch crews.',
             why: 'High Mill pays four points a second. A is staying there, so it guards the mill’s only connection.',
           },
           {
@@ -7756,7 +7805,12 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         function pick(n) {
           if (step >= 0 || game.t === L.limit) return
           selected = selected === n ? -1 : n
-          feedback = ''
+          const crew = game.teams[0][n]
+          feedback =
+            selected < 0
+              ? 'Auto · Nearest free crew'
+              : 'Crew ' + id(crew) + (crew.job ? ' · Queue a follow-up.' : ' · Choose a site or line.')
+          sound.play('pick')
           controls()
           counts()
         }
@@ -7796,7 +7850,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               ? 'Choose one of your sites to guard.'
               : feedback ||
                 game.events[0]?.text ||
-                'Click ＋ to build or ? to scout. Hover to compare trips.'
+                'Click A or B to select a crew. Choose ＋ to build or ? to scout.'
             el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
@@ -7859,7 +7913,6 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               feedback = id(a.c) + ' · ' + L.label(m)
               if (!started) toggle()
             } else feedback = 'That order is no longer available.'
-            selected = -1
             posting = false
           }
           sound.play('pick')
@@ -7932,7 +7985,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                   return `<button id="crewSelect${n}" aria-pressed="${selected === n}" onclick="lineMode.pick(${n})" ${training ? 'disabled' : ''}><b>${id(c)}</b>${status}<small>${next || task} <span id="remaining${n}"></span></small>${j ? '<div class="track"><i id="progress' + n + '"></i></div>' : ''}</button>`
                 })
                 .join('')
-          game.teams[0].forEach((c, n) => $('crewPin0' + n).classList.toggle('readyPin', selected === n))
+          game.teams[0].forEach((c, n) => {
+            const pin = $('crewPin0' + n)
+            pin.disabled = training || end
+            pin.setAttribute('aria-pressed', !end && selected === n)
+          })
           $('lineEastName').innerHTML =
             'East · ' +
             (training ? 'Training' : styles[style]) +
@@ -8137,17 +8194,18 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             game = returnTo.game
             started = returnTo.started
             queue = returnTo.queue
+            selected = returnTo.selected
             returnTo = null
             step = -1
           } else {
-            returnTo = { game, started, queue }
+            returnTo = { game, started, queue, selected }
             game = L.create(seed, style, true)
             started = true
             step = 0
+            selected = lessons[step].crew
             queue = null
           }
           review = false
-          selected = -1
           posting = false
           lastEvent = game.events[0]
           focus = null
@@ -8160,6 +8218,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         function next() {
           if (step === lessons.length - 1) return tour()
           step++
+          selected = lessons[step].crew
           review = false
           refresh()
         }
