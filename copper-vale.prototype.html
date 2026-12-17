@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Throwaway logic prototype. No build, data storage or network access. -->
+<!-- Throwaway logic prototype. One local, tab-scoped match. No build or network access. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -3024,12 +3024,14 @@
       }
       function random(seed) {
         let a = seed | 0
-        return () => {
+        const next = () => {
           a = (a + 0x6d2b79f5) | 0
           let t = Math.imul(a ^ (a >>> 15), 1 | a)
           t ^= t + Math.imul(t ^ (t >>> 7), 61 | t)
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296
         }
+        next.state = () => a
+        return next
       }
       function plan(s, p, style, seed) {
         const rand = random(seed * 2371 + s.t * 419)
@@ -3953,9 +3955,7 @@
             tone(effects, key + 12, at, 0.14, 0.036, 'triangle')
           })
         }
-        function toggle(channel) {
-          enabled[channel] = !enabled[channel]
-          start()
+        function sync(channel) {
           const on = enabled[channel],
             btn = $(channel)
           btn.setAttribute('aria-pressed', String(on))
@@ -3969,6 +3969,16 @@
           }
           if (channel === 'effects' && on) play('pick')
         }
+        function toggle(channel) {
+          enabled[channel] = !enabled[channel]
+          start()
+          sync(channel)
+        }
+        function restore(settings) {
+          enabled = settings
+          sync('music')
+          sync('effects')
+        }
         function unlock(e) {
           if (!e.target.closest?.('.audio')) start()
         }
@@ -3979,7 +3989,7 @@
           if (document.hidden) ctx.suspend().catch(() => {})
           else start()
         })
-        return { start, play, toggle }
+        return { start, play, toggle, restore, settings: () => enabled }
       })()
 
       // The live duel uses the same map and connectivity rules. One tick is 100 ms.
@@ -6774,7 +6784,7 @@
           document.body.classList.remove('command')
           $('field').hidden = true
         }
-        function start() {
+        function start(snapshot) {
           exit()
           pauseLive()
           live = null
@@ -6801,8 +6811,14 @@
           lastTip = ''
           mouse = null
           $('notice').textContent = ''
+          if (snapshot) {
+            ;({ s, original, selected, intent, started, group, zoom, lesson, lessonWait, lag } = snapshot)
+            lastEvent = s.events.at(-1)
+            $('tour').textContent = lesson < 0 ? 'Tutorial' : 'Exit tutorial'
+          }
           resize()
-          position(innerWidth < 650 ? 465 : camera.w / 2, 720)
+          if (snapshot) position(snapshot.x, snapshot.y)
+          else position(innerWidth < 650 ? 465 : camera.w / 2, 720)
           hud()
           briefing()
           drawNeeded = true
@@ -6813,6 +6829,10 @@
           start,
           exit,
           active: () => !!s,
+          snapshot: () => ({
+            s, original, selected, intent, started, group, zoom, lesson, lessonWait, lag,
+            x: camera.x, y: camera.y,
+          }),
           finalStretch: () =>
             running && lesson < 0 && (s.t >= Vale.limit - 60 || Math.max(...s.score) >= Vale.goal * 0.8),
           halt,
@@ -7681,6 +7701,13 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             previewOrder = j
           },
           zoom: () => zoom,
+          camera: () => ({ dx, dy, zoom }),
+          restoreCamera(saved) {
+            dx = saved.dx
+            dy = saved.dy
+            zoom = saved.zoom
+            size()
+          },
         }
       }
     </script>
@@ -8271,7 +8298,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           document.body.classList.remove('linesMode')
           $('lines').hidden = true
         }
-        function start() {
+        function start(snapshot) {
           exit()
           fieldGame.exit()
           pauseLive()
@@ -8299,9 +8326,16 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           lag = 0
           feedback = ''
           queue = lastEvent = null
-          game = L.create(seed, style)
-          terrain.size()
-          terrain.magnify(0)
+          if (snapshot) {
+            ;({ game, returnTo, step, started, review, selected, posting, queue, lag, feedback } = snapshot)
+            lastEvent = game.events[0]
+            $('tour').textContent = step < 0 ? 'Tutorial' : 'Exit tutorial'
+            terrain.restoreCamera(snapshot.camera)
+          } else {
+            game = L.create(seed, style)
+            terrain.size()
+            terrain.magnify(0)
+          }
           refresh()
           last = performance.now()
           frameId = requestAnimationFrame(frame)
@@ -8394,6 +8428,10 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           exit,
           pause,
           active: () => !!game,
+          snapshot: () => ({
+            game, returnTo, step, started, review, selected, posting, queue, lag, feedback,
+            camera: terrain.camera(),
+          }),
           auto,
           pick,
           watch,
@@ -8406,7 +8444,67 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           finalStretch: () => running && step === -1 && game.t >= 800,
         }
       })()
-      lineMode.start()
+      // One match per tab. A reload freezes time, including the bot's next random decision.
+      const matchKey = 'copper-vale.v1:' + location.pathname
+      function saveMatch() {
+        const data = { style, seed, audio: sound.settings() }
+        if (lineMode.active()) data.lines = lineMode.snapshot()
+        else if (fieldGame.active()) data.field = fieldGame.snapshot()
+        else data.grid = { live, saved, state, bot, choice, moves, historyLog, shown, guide, elapsed }
+
+        // Selections, control groups and orders must point to the same units after reload.
+        const refs = new Map()
+        try {
+          const json = JSON.stringify(data, (key, value) => {
+            if (key === 'nav') return undefined // Rebuild the field's pathfinding cache on demand.
+            if (key === 'rng') return value.state()
+            if (value instanceof Set) value = [...value]
+            if (value && typeof value === 'object') {
+              if (refs.has(value)) return { ref: refs.get(value) }
+              refs.set(value, refs.size)
+            }
+            return value
+          })
+          sessionStorage.setItem(matchKey, json)
+        } catch (error) {
+          console.warn('Could not save this tab’s match.', error)
+        }
+      }
+      function openMatch() {
+        const refs = []
+        function restore(key, value) {
+          if (key === 'rng') return random(value)
+          if (!value || typeof value !== 'object') return value
+          if (Object.hasOwn(value, 'ref')) return refs[value.ref]
+          if (key === 'lit') value = new Set(value)
+          refs.push(value)
+          for (const k of Object.keys(value)) value[k] = restore(k, value[k])
+          return value
+        }
+        try {
+          const json = sessionStorage.getItem(matchKey)
+          if (json) {
+            const data = restore('', JSON.parse(json))
+            seed = data.seed
+            style = data.style
+            sound.restore(data.audio)
+            if (data.lines) return lineMode.start(data.lines)
+            if (data.field) return fieldGame.start(data.field)
+            ;({ live, saved, state, bot, choice, moves, historyLog, shown, guide, elapsed } = data.grid)
+            if (!live) return draw()
+            live.running = false
+            return drawLive()
+          }
+        } catch (error) {
+          console.warn('Could not restore this tab’s match.', error)
+        }
+        lineMode.start()
+      }
+      openMatch()
+      window.addEventListener('pagehide', saveMatch)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) saveMatch()
+      })
     </script>
   </body>
 </html>

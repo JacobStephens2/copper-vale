@@ -2,7 +2,9 @@
 
 The flood washed out Copper Vale’s lines. The towns can hire one company to rebuild before winter. West and East compete on a test grid where each side can trigger outages to see how well the other holds up.
 
-**[Open the playable prototype](copper-vale.prototype.html)** in a browser. The entire game is in one local file. It needs no server, installation or account. Closing the page clears the match.
+**[Open the playable prototype](copper-vale.prototype.html)** in a browser. The entire game is in one local file. It needs no server, installation or account.
+
+Refresh in the same tab to pick up where you left off. Real-time games return paused. Each tab keeps its own match in browser session storage, so closing the tab can clear it. **New match** replaces the current game.
 
 ## Line crews · 3D network
 
