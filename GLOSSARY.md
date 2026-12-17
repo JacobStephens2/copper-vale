@@ -37,14 +37,20 @@ The area revealed by a company's units, structures and claimed beacons. The came
 
 ### Grid duels
 
+**Line crew**<br>
+One of two traveling crews per company in the 3D duel. Crews travel along the public roads between sites. Losing power does not close a road.
+
+**Guard**<br>
+A line crew that is idle at a friendly site. It blocks the first cut on any line touching that site, then spends five seconds recovering. Starting work or leaving the site ends the guard.
+
 **Order**<br>
-One job for a company's crew. In real time a crew carries out one order at a time and can queue one more. In simultaneous rounds, each company secretly picks one order and both reveal together before income is counted.
+One job for a company's crew. In real time a crew carries out one order at a time. West can queue one additional order across its crews. In simultaneous rounds, each company secretly picks one order and both reveal together before income is counted.
 
 **Fog of war**<br>
 In real time each company sees its own equipment and the neighbors of its **Lit** sites. Beyond that, only the terrain, routes and site names are known. Both scores are public.
 
 **Scout**<br>
-An **Order** that gives temporary sight of a hidden site and its neighbors without building a line.
+An **Order** that gives temporary sight of a hidden site and its neighbors without building a line. In the 3D duel, scouting can also reveal the orders of traveling rivals in that area.
 
 **Lit**<br>
 A site is lit when it has an uninterrupted path along its company's lines to its generator. A dark site remains claimed.

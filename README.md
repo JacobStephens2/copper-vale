@@ -1,12 +1,30 @@
 # Copper Vale
 
-The flood washed out Copper Vale’s lines. The towns can afford one crew to rebuild before winter. In a six-minute trial on an isolated grid, you run West’s clockwork machines against East for the contract.
+The flood washed out Copper Vale’s lines. The towns can hire one company to rebuild before winter. West and East compete on a test grid where each side can trigger outages to see how well the other holds up.
 
 **[Open the playable prototype](copper-vale.prototype.html)** in a browser. The entire game is in one local file. It needs no server, installation or account. Closing the page clears the match.
 
-Choose **Learn with Nell** to select a worker, haul copper, place a workshop, train a Warden and take your first beacon. Nell pauses for decisions and runs the work at double speed. **Return to game** restores the match you left.
+## Line crews · 3D network
+
+**Learn with Nell** walks you through a duel in five moves. Try sending A to High Mill while B scouts Ash. When you see East’s crew move, decide whether to leave A guarding the mill or send it to earn more elsewhere.
+
+You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match.
+
+Hover over a job to preview its route, travel time and consequences. Click to send the nearest free crew. Your first order starts play. Press 1 or 2 or click a crew card to choose A or B yourself. Travel takes 1.8 seconds per road, even across a broken line. A crew must finish its job before moving again. You can queue one follow-up between the two crews. Esc clears it.
+
+| Job | Time after arrival | What changes |
+| --- | ---: | --- |
+| ＋ Build | 5.2s | Claim a neighboring site and connect every adjacent friendly site. Simultaneous finishes close the site. |
+| ↑ Boost | 4.4s | Add two points per second and refill your cut charge. Each paying site allows one boost. |
+| ? Scout | 2s | Reveal a hidden site and its neighbors for 22 seconds. See orders while rivals are traveling there. |
+| ✂ Cut | 4.4s | Spend your charge on a visible rival line bordering your grid. It goes down for 14 seconds unless guarded. A loop can keep power flowing. |
+| Guard site | On arrival | An idle crew at a friendly site blocks the first cut on any line touching it, then recovers for five seconds. Sending it away ends its guard. |
+
+Space pauses both sides for planning. Scroll to zoom, then pan by dragging, using the arrow keys or moving the pointer to a map edge. Home or **Fit map** restores the full board. The 3D board uses a local copy of Three.js r187. If the browser cannot open WebGL 2, the game opens the earlier grid duel.
 
 ## Field trial
+
+Choose **New match → Field trial · Units and buildings** for the six-minute game. Nell teaches you to select a worker, haul copper, place a workshop, train a Warden and take your first beacon.
 
 Hold a bridge beacon uncontested for four seconds. Each beacon you own earns one point per second until East takes it. The first company to reach 360 wins. If both are short after six minutes, the higher total wins and equal totals draw. Disabling the rival headquarters wins immediately. **Scores** shows how many points each bridge contributed.
 
@@ -38,12 +56,13 @@ Each lit site reveals its neighbors. You can always see your own equipment and b
 
 ## Replay the first experiment
 
-Under **New match**, select **Simultaneous rounds · Open map** for the original untimed duel. Choose **Try a position → Push your luck**. Boost High Mill and reveal. Use **Compare another order** to try connecting Elm against the same cut. The original score stands. Both modes offer three bot rivals.
+Under **New match**, select **Simultaneous rounds · Open map** for the original untimed duel. Choose **Try a position → Push your luck**. Boost High Mill and reveal. Use **Compare another order** to try connecting Elm against the same cut. The original score stands. All four modes offer three bot rivals.
 
 ## Design notebook
 
 - [Six ideas for a shared map](docs/design-space.md) and why the first experiment uses a network
 - [How the strategy games we studied make rival plans readable](docs/research/strategy-precedents.md)
+- [What two traveling crews change and how the bots played](docs/research/line-crews.md)
 - [What hidden orders, a shuffled opening and an optional gamble would each test](docs/research/risk-and-counterplay.md)
 - [Bot results and a suggested playtest for simultaneous rounds](docs/research/copper-vale-playtest.md)
 - [Terms used in this project](GLOSSARY.md)
