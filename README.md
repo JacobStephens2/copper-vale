@@ -10,7 +10,7 @@ Refresh in the same tab to pick up where you left off. Real-time games return pa
 
 **Learn with Nell** walks you through a duel in five moves. Try sending Crew 1 to High Mill while Crew 2 scouts Ash. When you see East’s crew move, decide whether to leave Crew 1 guarding the mill or send it to earn more elsewhere.
 
-You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match.
+You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match. The final chart shows both sides’ payouts each second. Hover, tap, or focus the chart and use the arrow keys to compare rates.
 
 **Press 1 for Crew 1 or 2 for Crew 2.** Q and W select the same crews. The original A and B shortcuts still work. You can click a marker or a crew card instead. The selected marker turns gold and stays selected across orders. Select the same crew again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
 

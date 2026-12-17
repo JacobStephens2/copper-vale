@@ -2152,9 +2152,34 @@
       .lineTally .row {
         padding-block: 2px;
       }
-      #lines .lineTally {
+      .incomeChart {
+        margin-top: clamp(5px, 2vh, 15px);
         font-size: 13px;
-        grid-template-columns: 1fr;
+        font-variant-numeric: tabular-nums;
+        background: #10292c;
+        padding: 9px;
+        border-radius: 6px;
+      }
+      .incomeChart > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+      }
+      .incomeChart svg {
+        width: 100%;
+        height: clamp(100px, 20vh, 170px);
+        display: block;
+        touch-action: pan-y;
+        cursor: crosshair;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .incomeChart svg:focus-visible {
+        outline: 2px solid var(--sun);
+      }
+      .incomeChart small {
+        color: var(--muted);
       }
       #lineEvents {
         display: grid;
@@ -7046,6 +7071,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             style,
             rng: random(seed),
             history: [],
+            income: [],
             events: [],
             tutorial,
             scoutAt: 0,
@@ -7265,7 +7291,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             )
           }
           if (s.t % 10 === 0) {
-            for (const i of power(s).lit) {
+            const { lit, rate } = power(s)
+            // Older saves lack samples. Leave a gap for the seconds before the upgrade.
+            s.income ??= []
+            s.income[s.t / 10 - 1] = rate
+            for (const i of lit) {
               const p = s.owner[i],
                 amount = sites[i][2] + s.up[i]
               s.score[p] += amount
@@ -8307,7 +8337,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             const [w, e] = game.score
             $('lineInfo').innerHTML =
               `<div class="eyebrow">Winter contract</div><h2>${w === e ? 'Draw' : w > e ? 'West wins' : 'East wins'}</h2><p>${w === e ? 'Both earned the same total.' : (w > e ? 'West' : 'East') + ' earned ' + Math.abs(w - e) + ' more points over 100 seconds.'}</p>` +
-              breakdown()
+              '<div class="incomeChart"></div>'
+            drawIncome($('lineInfo').querySelector('.incomeChart'))
           } else {
             $('lineInfo').innerHTML = started
               ? `<div class="eyebrow">Line crews · ${game.cuts[0] ? '⚡ Charged' : 'Boost to recharge'}</div><h3>${posting ? 'Post a guard' : selected < 0 ? (game.teams[0].every((c) => c.job) ? 'Queue a follow-up' : 'Nearest free crew') : crewName(selected) + ' selected'}</h3>`
@@ -8480,7 +8511,70 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           return changed
         }
-        function breakdown(full = false) {
+        function drawIncome(box) {
+          const data = game.income || []
+          const first = data.findIndex(Boolean)
+          if (first === -1) {
+            box.textContent = 'Income history is available for new matches.'
+            return
+          }
+          const count = data.length
+          const top = Math.max(10, Math.ceil(Math.max(...data.slice(first).flat()) / 10) * 10)
+          const x = (t) => 24 + (260 * t) / count
+          const y = (rate) => 108 - (96 * rate) / top
+          // Each step spans exactly one payout interval, even if two jobs finish together.
+          function series(p) {
+            let d = 'M' + x(first) + ' ' + y(data[first][p])
+            for (let i = first + 1; i < count; i++) {
+              if (data[i][p] !== data[i - 1][p]) d += ' H' + x(i) + ' V' + y(data[i][p])
+            }
+            return d + ' H' + x(count)
+          }
+          box.innerHTML = `<div><b>Income per second</b><span></span></div>
+            <svg viewBox="0 0 302 134" tabindex="0" role="slider" aria-label="Income by second"
+              aria-valuemin="${first + 1}" aria-valuemax="${count}">
+              ${[0, top / 2, top].map(rate => `<path d="M24 ${y(rate)}h260" stroke="#415c59"/>
+                <text fill="currentColor" text-anchor="end" x="18" y="${y(rate) + 4}">${rate}</text>`).join('')}
+              ${[0, 25, 50, 75, 100].map(t => `<text text-anchor="middle" fill="currentColor" x="${x(t)}" y="127">${t}s</text>`).join('')}
+              <g fill="none" stroke-width="3" stroke-linejoin="round">
+                <path stroke="#72e1cd" d="${series(0)}"/>
+                <path stroke="#ff9d77" stroke-dasharray="6 3" d="${series(1)}"/>
+              </g>
+              <g class="cursor"><path d="M0 9V109" stroke="#ffda95" stroke-width="1"/>
+                <circle r="4" fill="#72e1cd"/><circle r="3" fill="#ff9d77"/></g>
+            </svg>
+            <div><b class="you"></b><b class="bot"></b></div>
+            ${first ? '<small>Tracking began at ' + (first + 1) + 's.</small>' : ''}`
+          const svg = box.querySelector('svg')
+          const cursor = box.querySelector('.cursor')
+          let second
+          function show(t) {
+            second = Math.max(first + 1, Math.min(count, t))
+            const [west, east] = data[second - 1]
+            box.querySelector('span').textContent = second + 's'
+            box.querySelector('.you').textContent = '━ West +' + west + '/s'
+            box.querySelector('.bot').textContent = '┅ East +' + east + '/s'
+            cursor.setAttribute('transform', 'translate(' + x(second - 0.5) + ',0)')
+            cursor.children[1].setAttribute('cy', y(west))
+            cursor.children[2].setAttribute('cy', y(east))
+            svg.setAttribute('aria-valuenow', second)
+            svg.setAttribute('aria-valuetext', second + ' seconds, West ' + west + ', East ' + east + ' per second')
+          }
+          svg.onpointerdown = svg.onpointermove = (e) => {
+            const pos = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+            show(Math.floor(((pos.x - x(0)) * count) / 260) + 1)
+          }
+          svg.onkeydown = (e) => {
+            const times = { ArrowLeft: second - 1, ArrowRight: second + 1, ArrowDown: second - 1,
+              ArrowUp: second + 1, Home: first + 1, End: count }
+            if (!Object.hasOwn(times, e.key)) return
+            e.preventDefault()
+            e.stopPropagation()
+            show(times[e.key])
+          }
+          show(count)
+        }
+        function breakdown() {
           return (
             '<div class="lineTally">' +
             game.earned
@@ -8496,7 +8590,6 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                   .filter((a) => a.value)
                   .sort((a, b) => b.value - a.value)
                 return `<div><b class="${p ? 'bot' : 'you'}">${p ? 'East' : 'West'} · ${game.score[p]}</b>${list
-                  .slice(0, full ? list.length : 2)
                   .map(
                     (a) =>
                       '<div class="row"><span>' +
@@ -8505,9 +8598,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                       a.value +
                       '</span></div>',
                   )
-                  .join(
-                    '',
-                  )}${!full && list.length > 2 ? '<div class="row"><span>Other sites</span><span>' + list.slice(2).reduce((n, a) => n + a.value, 0) + '</span></div>' : ''}</div>`
+                  .join('')}</div>`
               })
               .join('') +
             '</div>'
@@ -8524,7 +8615,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           $('lineReport').innerHTML =
             dialogTitle('Points earned by site') +
             '<p>Each lit site pays once a second. A cut can stop new income. Points already earned are safe.</p>' +
-            breakdown(true) +
+            breakdown() +
             (intervals
               ? '<div class="splits"><div><span>Elapsed</span><b>West</b><b>East</b></div>' +
                 intervals +
