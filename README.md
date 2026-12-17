@@ -106,4 +106,7 @@ When is it worth pulling a crew off a profitable site to disrupt your rival? In 
 - [What hidden orders, a shuffled opening and an optional gamble would each test](docs/research/risk-and-counterplay.md)
 - [Bot results and a suggested playtest for simultaneous rounds](docs/research/copper-vale-playtest.md)
 - [Terms used in this project](GLOSSARY.md)
-- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## License
+
+Copper Vale is available under the [MIT License](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for Three.js and the bundled development tools.
