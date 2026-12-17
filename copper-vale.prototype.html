@@ -7747,29 +7747,111 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             }
           }
         }
+        // Only the two terminals have parking spots. Round the intermediate bends once
+        // per trip and measure them in world units so tight corners don't change speed.
+        const drives = new WeakMap()
+        const parking = (i, p, n) => ({ u: x(i) + (p ? 44 : -44), w: z(i) + (n ? 10 : -9) })
+        const lerpPoint = (a, b, t) => ({ u: a.u + (b.u - a.u) * t, w: a.w + (b.w - a.w) * t })
+        function makeDrive(path, p, n) {
+          // Choose the side that clears the buildings without taking a long detour.
+          const routes = [-1, 1].map((lane) => {
+            const samples = roundRoute(path, p, n, lane)
+            let cost = samples.at(-1).distance
+            for (const site of path) {
+              let clearance = Infinity
+              for (const pt of samples)
+                clearance = Math.min(clearance, Math.hypot(pt.u - x(site), pt.w - z(site)))
+              cost += Math.max(0, 34 - clearance) ** 2
+            }
+            return { cost, samples }
+          })
+          return (routes[0].cost <= routes[1].cost ? routes[0] : routes[1]).samples
+        }
+        function roundRoute(path, p, n, lane) {
+          const corners = [parking(path[0], p, n)]
+          const end = path.length - 1
+          for (const [k, i] of path.entries()) {
+            const a = path[Math.max(0, k - 1)],
+              b = path[Math.min(k + 1, end)]
+            const dx = x(b) - x(a),
+              dz = z(b) - z(a),
+              length = Math.hypot(dx, dz)
+            // Use the near side to leave or enter a parking bay. Stay in one lane in between.
+            const across = (dx * (n ? 10 : -9) - dz * (p ? 44 : -44)) / length
+            const side = (k === 0 || k === end) && Math.abs(across) > 13 ? Math.sign(across) : lane
+            const along = (dx * (p ? 44 : -44) + dz * (n ? 10 : -9)) / length
+            if ((k === 0 && along >= -12) || (k === end && along <= 12)) continue
+            corners.push({ u: x(i) - (side * dz * 40) / length, w: z(i) + (side * dx * 40) / length })
+          }
+          corners.push(parking(path[end], p, n))
+          const samples = [{ ...corners[0], distance: 0 }]
+          function addSample(pt) {
+            const prev = samples.at(-1)
+            const length = Math.hypot(pt.u - prev.u, pt.w - prev.w)
+            if (length > 0) samples.push({ ...pt, distance: prev.distance + length })
+          }
+          for (let k = 1; k < corners.length - 1; k++) {
+            const bend = corners[k]
+            const a = lerpPoint(bend, corners[k - 1], 0.32)
+            const b = lerpPoint(bend, corners[k + 1], 0.32)
+            for (let i = 0; i <= 24; i++) {
+              const t = i / 24
+              addSample(lerpPoint(lerpPoint(a, bend, t), lerpPoint(bend, b, t), t))
+            }
+          }
+          addSample(corners.at(-1))
+          return samples
+        }
+        function alongDrive(samples, distance) {
+          if (distance <= 0) return samples[0]
+          if (distance >= samples.at(-1).distance) return samples.at(-1)
+          let lo = 0,
+            hi = samples.length - 1
+          while (hi > lo + 1) {
+            const mid = (lo + hi) >> 1
+            if (samples[mid].distance < distance) lo = mid
+            else hi = mid
+          }
+          const a = samples[lo],
+            b = samples[hi]
+          return lerpPoint(a, b, (distance - a.distance) / (b.distance - a.distance))
+        }
+        function truckPose(c, p, n, frac) {
+          const job = c.job
+          const parked = p ? Math.PI + 0.43 : -0.43
+          if (!job || job.spent >= job.travel) {
+            const site = job ? job.path.at(-1) : c.at
+            return { ...parking(site, p, n), heading: parked, roll: 0 }
+          }
+          if (!drives.has(job)) drives.set(job, makeDrive(job.path, p, n))
+          const samples = drives.get(job)
+          const t = Math.min(job.spent + frac, job.travel)
+          // Accelerate only at departure, then brake once at the end of the whole order.
+          const ramp = 4.5,
+            edge = Math.min(t, job.travel - t)
+          const eased = edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2
+          const progress = eased / (job.travel - ramp)
+          const distance = samples.at(-1).distance * (t < job.travel / 2 ? progress : 1 - progress)
+          const a = alongDrive(samples, distance - 10),
+            b = alongDrive(samples, distance + 10)
+          const delta = -Math.atan2(b.w - a.w, b.u - a.u) - parked
+          const turn = Math.min(1, edge / ramp)
+          const heading =
+            parked + Math.atan2(Math.sin(delta), Math.cos(delta)) * turn * turn * (3 - 2 * turn)
+          return { ...alongDrive(samples, distance), heading, roll: distance / 5 }
+        }
         function drawCrew(s, v, p, n, c, time, frac) {
           const el = $('crewPin' + p + n)
           const visible = !p || v.rivals.some((r) => r.c === c)
           el.hidden = !visible
           if (!visible) return
 
-          const { from, to, mix } = LineGame.location(c)
-          const driving = from !== to
-          const k = driving ? Math.min(1, mix + frac / LineGame.leg) : 0
-          const direction = p ? -1 : 1
-          const parked = p ? Math.PI + 0.43 : -0.43
-          const turn = -Math.atan2(z(to) - z(from), x(to) - x(from)) - parked
-          const onRoad = Math.min(1, k * 4, (1 - k) * 4)
-          const heading = parked + Math.atan2(Math.sin(turn), Math.cos(turn)) * onRoad
-          // Ease out of the parking spot, follow the road and pull in beside the destination.
-          const offset = 1 - 0.78 * Math.sin(Math.PI * k) ** 2
-          const u = x(from) + (x(to) - x(from)) * k - direction * 44 * offset
-          const w = z(from) + (z(to) - z(from)) * k + (n ? 10 : -9) * offset
+          const { u, w, heading, roll } = truckPose(c, p, n, frac)
           const job = c.job
           const arrived = job && job.spent >= job.travel
           const working = arrived && job.k !== 'reset'
           const flash = working && Math.sin(time * 9) > 0
-          truck(p, u, w, heading, driving ? time * 14 : 0, flash)
+          truck(p, u, w, heading, roll, flash)
           place(el, u, 51, w)
           const top = parseFloat(el.style.top)
           if (top < 18 && top > -28 * scale) el.style.top = '18px'
@@ -7784,7 +7866,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           el.style.setProperty('--done', progress * 100 + '%')
           const left = parseFloat(el.style.left)
           el.classList.toggle('workRight', left < 130 || (p === 1 && left < width - 130))
-          if (working) workSite(job, p, from, u, w, elapsed / 10, progress)
+          if (working) workSite(job, p, job.path.at(-1), u, w, elapsed / 10, progress)
         }
         let previewOrder = null
         function render(time, frac) {
