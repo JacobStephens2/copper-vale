@@ -2560,13 +2560,15 @@
               <button
                 id="crewPin00"
                 aria-label="Select crew A"
-                title="Select crew A (1)"
+                title="Select crew A (A or 1)"
+                aria-keyshortcuts="A 1"
                 onclick="lineMode.pick(0)"
               >A</button>
               <button
                 id="crewPin01"
                 aria-label="Select crew B"
-                title="Select crew B (2)"
+                title="Select crew B (B or 2)"
+                aria-keyshortcuts="B 2"
                 onclick="lineMode.pick(1)"
               >B</button>
               <b id="crewPin10">E1</b><b id="crewPin11">E2</b>
@@ -2714,7 +2716,7 @@
         then recovers for 5s. Use <b>Guard site</b> to move a crew into position.
       </p>
       <p class="small">
-        Press 1 or 2 to select a crew. You can queue one follow-up for either busy crew. Esc clears it.
+        Press A or B (or 1 or 2) to select a crew. Queue one follow-up for either busy crew. Esc clears it.
         Space pauses. Zoom in to pan with arrows, map edges or dragging. Home fits the map.
       </p>
       <button class="main" onclick="$('lineRules').close()">Back to the valley</button>
@@ -7850,7 +7852,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               ? 'Choose one of your sites to guard.'
               : feedback ||
                 game.events[0]?.text ||
-                'Click A or B to select a crew. Choose ＋ to build or ? to scout.'
+                'Click or press A or B to select a crew. Choose ＋ to build or ? to scout.'
             el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
@@ -8369,7 +8371,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             queue = null
             auto()
           }
-          if (e.key === '1' || e.key === '2') pick(+e.key - 1)
+          if (!e.altKey) {
+            const key = e.key.toLowerCase()
+            if (key === 'a' || key === '1') pick(0)
+            if (key === 'b' || key === '2') pick(1)
+          }
           if (e.key === 'Home') zoom(0)
         })
         window.addEventListener('keyup', (e) => keys.delete(e.key))

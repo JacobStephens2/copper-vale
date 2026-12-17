@@ -10,7 +10,7 @@ The flood washed out Copper Vale’s lines. The towns can hire one company to re
 
 You have **100 seconds**. Every second, each site with an unbroken path to your generator earns its displayed value. The higher accumulated score wins. Equal scores draw. **Scores & log** shows your income by site and both totals at 25-second intervals. East’s individual sites appear in the report after the match.
 
-**Click A or B on the map** to direct that crew. Its marker turns gold and it stays selected across orders. You can also use the crew cards or press 1 or 2. Click the selected marker again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
+**Click a marker or press A or B** to direct that crew. Its marker turns gold and it stays selected across orders. You can also use the crew cards or press 1 or 2. Select the same crew again or choose **Auto** to send the nearest free crew. Nell chooses the crew during lessons.
 
 Hover over a job to preview its route, travel time and consequences. Click to give the order. Your first order starts play. Travel takes 1.8 seconds per road, even across a broken line. A crew must finish its job before moving again. You can queue one follow-up between the two crews. Esc clears it and returns to Auto.
 
