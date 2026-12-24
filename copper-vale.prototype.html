@@ -7106,7 +7106,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const n = Math.min(j.path.length - 1, Math.floor(j.spent / leg))
           return { from: j.path[n], to: j.path[n + 1] ?? j.path[n], mix: (j.spent % leg) / leg }
         }
-        const watching = (s, p, i) => s.owner[i] === p && s.teams[p].find((c) => !c.job && c.at === i)
+        const watching = (s, p, i, except) =>
+          s.owner[i] === p && s.teams[p].find((c) => c !== except && !c.job && c.at === i)
         const guard = (s, p, e) => links[e].map((i) => watching(s, p, i)).find(Boolean)
         function read(s, p) {
           const { lit, rate } = power(s)
@@ -7155,10 +7156,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         function forecast(s, m, selected = -1) {
           const { status, crew, job, wait, eta } = assignment(s, 0, m, selected)
           if (!job) return { status }
-          const team = s.teams[0]
-          const { at } = team[crew]
-          const leavesGuard =
-            !wait && s.owner[at] === 0 && !team.some((c, n) => n !== crew && !c.job && c.at === at)
+          const c = s.teams[0][crew]
+          const { at } = c
+          const leavesGuard = !wait && watching(s, 0, at) && !watching(s, 0, at, c)
           return {
             status, crew, wait, eta,
             path: job.path.slice(),
@@ -7313,7 +7313,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           c.ready = s.t + 15
         }
         function tick(s) {
-          if (s.t >= limit) return { changed: false, followUp: null }
+          if (s.t >= limit) return { changed: false, followUpStatus: null }
           let dirty = false
           s.t++
           for (let e = 0; e < links.length; e++) if (s.off[e] && !--s.off[e]) dirty = true
@@ -7368,18 +7368,18 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                 decide(s, crew)
                 if (c.job) dirty = true
               }
-          let followUp = null
+          let followUpStatus = null
           if (s.followUp) {
             const { crew, order } = s.followUp
             if (s.t === limit) {
               clearFollowUp(s)
-              followUp = 'cleared'
+              followUpStatus = 'cleared'
             } else if (!s.teams[0][crew].job) {
               clearFollowUp(s)
-              followUp = dispatch(s, 0, crew, order) ? 'started' : 'unavailable'
+              followUpStatus = dispatch(s, 0, crew, order) ? 'started' : 'unavailable'
             }
           }
-          return { changed: dirty || s.t === limit || followUp !== null, followUp }
+          return { changed: dirty || s.t === limit || followUpStatus !== null, followUpStatus }
         }
         return {
           create, forecast, submit, dispatch, clearFollowUp, restoreFollowUp, tick,
@@ -8285,11 +8285,10 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               )
               .join('<br>')
             const scan = game.scans[0].at(-1)
-            const note = posting
+            const note = feedback || (posting
               ? 'Choose one of your sites to guard.'
-              : feedback ||
-                game.events[0]?.text ||
-                'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.'
+              : game.events[0]?.text ||
+                'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.')
             el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
@@ -8557,7 +8556,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           dirty = true
         }
         function tick() {
-          const { changed, followUp } = L.tick(game)
+          const { changed, followUpStatus } = L.tick(game)
           if (game.events[0] !== lastEvent && game.events.length) {
             lastEvent = game.events[0]
             feedback = ''
@@ -8571,7 +8570,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           } else if (step >= 0 && game.teams.flat().every((c) => !c.job)) {
             review = true
             running = false
-          } else if (followUp === 'unavailable') {
+          } else if (followUpStatus === 'unavailable') {
             focus = null
             feedback = 'Queued order unavailable. Choose another.'
           }
