@@ -1,3 +1,8 @@
+// Run from the repository root with Playwright and its Chromium build.
+// npm exec --yes --package=playwright@1.60.0 -- sh -c '
+//   playwright install chromium &&
+//   NODE_PATH="$(dirname "$(dirname "$(command -v playwright)")")" node --test tests/line-orders.browser.cjs
+// '
 const assert = require('node:assert/strict')
 const { join } = require('node:path')
 const { test } = require('node:test')
