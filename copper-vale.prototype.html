@@ -8245,10 +8245,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           if (step >= 0 || game.t === L.limit) return
           selected = selected === n ? -1 : n
           const crew = game.teams[0][n]
-          feedback =
-            selected < 0
-              ? 'Auto · Nearest free crew'
-              : crewName(n) + (crew.job ? ' · Queue a follow-up.' : ' · Choose a site or line.')
+          if (posting) feedback = ''
+          else if (selected < 0) feedback = 'Auto · Nearest free crew'
+          else feedback = crewName(n) + (crew.job ? ' · Queue a follow-up.' : ' · Choose a site or line.')
           sound.play('pick')
           controls()
           counts()
@@ -8285,11 +8284,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               )
               .join('<br>')
             const scan = game.scans[0].at(-1)
-            const note = feedback || (posting
+            const prompt = posting
               ? 'Choose one of your sites to guard.'
               : game.events[0]?.text ||
-                'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.')
-            el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
+                'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.'
+            el.innerHTML = `<strong>${feedback || prompt}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
           const { status, crew, path, wait, travel, work, eta, guardDeparture } =
