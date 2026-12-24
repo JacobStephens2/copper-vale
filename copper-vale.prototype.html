@@ -2938,6 +2938,20 @@
       )
       const turns = 12
       const home = [11, 17]
+      const point = (i) => sites[i][3],
+        edge = (e) => links[e].map(point).join(' – ')
+      const action = (m) =>
+        m.k === 'cut'
+          ? 'Cut ' + edge(m.i)
+          : m.k === 'extend'
+            ? 'Extend to ' + point(m.i)
+            : m.k === 'boost'
+              ? 'Boost ' + point(m.i)
+              : 'Hold'
+      const describe = (m) => (m.k === 'scout' ? 'Scout ' + point(m.i) : action(m))
+      const same = (a, b) => a && b && a.i === b.i && a.k === b.k
+      const cut = (a, b) => ({ k: 'cut', i: links.findIndex((x) => x.includes(a) && x.includes(b)) })
+      const extend = (i) => ({ k: 'extend', i })
       function begin() {
         const owner = sites.map((_, i) =>
           [11, 12, 13, 7, 20].includes(i) ? 0 : [17, 16, 15, 21, 8].includes(i) ? 1 : -1,
@@ -2960,6 +2974,29 @@
         const rate = [0, 0]
         for (const i of lit) rate[s.owner[i]] += sites[i][2] + s.up[i]
         return { lit, rate }
+      }
+      function visibility(g, p, lit) {
+        const seen = new Set()
+        for (const i of lit)
+          if (g.owner[i] === p) {
+            seen.add(i)
+            for (const [j] of near[i]) seen.add(j)
+          }
+        g.scans[p].forEach(({ i }) => {
+          seen.add(i)
+          for (const [j] of near[i]) seen.add(j)
+        })
+        // A company always knows the condition of its own disconnected equipment.
+        g.owner.forEach((o, i) => {
+          if (o === p) seen.add(i)
+        })
+        return seen
+      }
+      // Estimate a threatened line from West's own connections alone.
+      function atRisk(g, e) {
+        const off = g.off.slice()
+        off[e] = 1
+        return power(g).rate[0] - power({ ...g, off }).rate[0]
       }
       function orders(s, p) {
         const { lit } = power(s),
@@ -3121,19 +3158,6 @@
         'Favors upgrades and avoids exposing a valuable branch.',
         'Looks for an exposed branch to cut, then boosts to recharge.',
       ]
-      const point = (i) => sites[i][3],
-        edge = (e) => links[e].map(point).join(' – ')
-      const action = (m) =>
-        m.k === 'cut'
-          ? 'Cut ' + edge(m.i)
-          : m.k === 'extend'
-            ? 'Extend to ' + point(m.i)
-            : m.k === 'boost'
-              ? 'Boost ' + point(m.i)
-              : 'Hold'
-      const same = (a, b) => a && b && a.i === b.i && a.k === b.k
-      const cut = (a, b) => ({ k: 'cut', i: links.findIndex((x) => x.includes(a) && x.includes(b)) })
-      const extend = (i) => ({ k: 'extend', i })
       const tag = (txt, x, y, size = 13, fill = '#233f36', cls = '', more = '') =>
         `<text class="${cls}" x="${x}" y="${y}" fill="${fill}" font-family="system-ui" font-size="${size}" font-weight="700" text-anchor="middle" ${more}>${txt}</text>`
       const path = (d, stroke, width, extra = '') =>
@@ -4053,30 +4077,12 @@
       const seconds = (n) => Math.ceil(n / 10) + 's'
       const clockText = (n) =>
         Math.floor(Math.ceil(n / 10) / 60) + ':' + String(Math.ceil(n / 10) % 60).padStart(2, '0')
-      const describe = (m) => (m.k === 'scout' ? 'Scout ' + point(m.i) : action(m))
       let live = null,
         saved = null,
         lastFrame = 0,
         elapsed = 0,
         frameId
 
-      function visibility(g, p, lit) {
-        const seen = new Set()
-        for (const i of lit)
-          if (g.owner[i] === p) {
-            seen.add(i)
-            for (const [j] of near[i]) seen.add(j)
-          }
-        g.scans[p].forEach(({ i }) => {
-          seen.add(i)
-          for (const [j] of near[i]) seen.add(j)
-        })
-        // A company always knows the condition of its own disconnected equipment.
-        g.owner.forEach((o, i) => {
-          if (o === p) seen.add(i)
-        })
-        return seen
-      }
       function intelligence(g, p) {
         const { lit } = power(g)
         const seen = visibility(g, p, lit)
@@ -4243,12 +4249,6 @@
       function record(g, text, side) {
         g.log.unshift({ time: clockText(duration - g.t), text, side })
         g.message = text
-      }
-      // Estimate a threatened line from West's own connections alone.
-      function atRisk(g, e) {
-        const off = g.off.slice()
-        off[e] = 1
-        return power(g).rate[0] - power({ ...g, off }).rate[0]
       }
       function tick(g) {
         g.t++
@@ -7052,7 +7052,7 @@ v.isMeshToonMaterial||v.isMeshPhongMaterial||v.isMeshStandardMaterial||v.isShado
 _t!==void 0&&(gt=gt[_t],Array.isArray(gt)&&(gt=gt[0])),gt)if(P>=0&&P<=v.width-F&&k>=0&&k<=v.height-B){ut.bindFramebuffer(D.FRAMEBUFFER,gt);let St=v.textures[lt],Dt=St.format,Gt=St.type;v.textures.length>1&&D.readBuffer(D.COLOR_ATTACHMENT0+lt);let vt=Qo(St);if(vt.__formatReadable===!1)throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");if(vt.__typeReadable===!1)throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");let Vt=D.createBuffer();D.bindBuffer(D.PIXEL_PACK_BUFFER,Vt),D.bufferData(D.PIXEL_PACK_BUFFER,ht.byteLength,D.STREAM_READ),D.readPixels(P,k,F,B,it.convert(Dt),it.convert(Gt),0),D.bindBuffer(D.PIXEL_PACK_BUFFER,null);let oe=et!==null?Et.get(et).__webglFramebuffer:null;ut.bindFramebuffer(D.FRAMEBUFFER,oe);let jt=D.fenceSync(D.SYNC_GPU_COMMANDS_COMPLETE,0);return D.flush(),await ac(D,jt,4),D.bindBuffer(D.PIXEL_PACK_BUFFER,Vt),D.getBufferSubData(D.PIXEL_PACK_BUFFER,0,ht),D.bindBuffer(D.PIXEL_PACK_BUFFER,null),D.deleteBuffer(Vt),D.deleteSync(jt),ht}else throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.")},this.copyFramebufferToTexture=function(v,P=null,k=0){let F=Math.pow(2,-k),B=Math.floor(v.image.width*F),ht=Math.floor(v.image.height*F),_t=P!==null?P.x:0,lt=P!==null?P.y:0;Pt.setTexture2D(v,0),D.copyTexSubImage2D(D.TEXTURE_2D,k,0,0,_t,lt,B,ht),ut.unbindTexture()},this.copyTextureToTexture=function(v,P,k=null,F=null,B=0,ht=0){let _t,lt,gt,St,Dt,Gt,vt,Vt,oe,jt=v.isCompressedTexture?v.mipmaps[ht]:v.image;if(k!==null)_t=k.max.x-k.min.x,lt=k.max.y-k.min.y,gt=k.isBox3?k.max.z-k.min.z:1,St=k.min.x,Dt=k.min.y,Gt=k.isBox3?k.min.z:0;else{let Xt=Math.pow(2,-B);_t=Math.floor(jt.width*Xt),lt=Math.floor(jt.height*Xt),v.isDataArrayTexture?gt=jt.depth:v.isData3DTexture?gt=Math.floor(jt.depth*Xt):gt=1,St=0,Dt=0,Gt=0}F!==null?(vt=F.x,Vt=F.y,oe=F.z):(vt=0,Vt=0,oe=0);let Kt=it.convert(P.format),Se=it.convert(P.type),yt;P.isData3DTexture?(Pt.setTexture3D(P,0),yt=D.TEXTURE_3D):P.isDataArrayTexture||P.isCompressedArrayTexture?(Pt.setTexture2DArray(P,0),yt=D.TEXTURE_2D_ARRAY):(Pt.setTexture2D(P,0),yt=D.TEXTURE_2D),ut.activeTexture(D.TEXTURE0),ut.pixelStorei(D.UNPACK_FLIP_Y_WEBGL,P.flipY),ut.pixelStorei(D.UNPACK_PREMULTIPLY_ALPHA_WEBGL,P.premultiplyAlpha),ut.pixelStorei(D.UNPACK_ALIGNMENT,P.unpackAlignment);let we=ut.getParameter(D.UNPACK_ROW_LENGTH),qt=ut.getParameter(D.UNPACK_IMAGE_HEIGHT),qn=ut.getParameter(D.UNPACK_SKIP_PIXELS),be=ut.getParameter(D.UNPACK_SKIP_ROWS),ws=ut.getParameter(D.UNPACK_SKIP_IMAGES);ut.pixelStorei(D.UNPACK_ROW_LENGTH,jt.width),ut.pixelStorei(D.UNPACK_IMAGE_HEIGHT,jt.height),ut.pixelStorei(D.UNPACK_SKIP_PIXELS,St),ut.pixelStorei(D.UNPACK_SKIP_ROWS,Dt),ut.pixelStorei(D.UNPACK_SKIP_IMAGES,Gt);let Cn=v.isDataArrayTexture||v.isData3DTexture,Yn=P.isDataArrayTexture||P.isData3DTexture;if(v.isDepthTexture){let Xt=Et.get(v),Me=Et.get(P),Ze=Et.get(Xt.__renderTarget),re=Et.get(Me.__renderTarget);ut.bindFramebuffer(D.READ_FRAMEBUFFER,Ze.__webglFramebuffer),ut.bindFramebuffer(D.DRAW_FRAMEBUFFER,re.__webglFramebuffer);for(let ge=0;ge<gt;ge++)Cn&&(D.framebufferTextureLayer(D.READ_FRAMEBUFFER,D.COLOR_ATTACHMENT0,Et.get(v).__webglTexture,B,Gt+ge),D.framebufferTextureLayer(D.DRAW_FRAMEBUFFER,D.COLOR_ATTACHMENT0,Et.get(P).__webglTexture,ht,oe+ge)),D.blitFramebuffer(St,Dt,St+_t,Dt+lt,vt,Vt,vt+_t,Vt+lt,D.DEPTH_BUFFER_BIT,D.NEAREST);ut.bindFramebuffer(D.READ_FRAMEBUFFER,null),ut.bindFramebuffer(D.DRAW_FRAMEBUFFER,null)}else if(B!==0||v.isRenderTargetTexture||Et.has(v)){let Xt=Et.get(v),Me=Et.get(P);ut.bindFramebuffer(D.READ_FRAMEBUFFER,I),ut.bindFramebuffer(D.DRAW_FRAMEBUFFER,V);for(let Ze=0;Ze<gt;Ze++)Cn?D.framebufferTextureLayer(D.READ_FRAMEBUFFER,D.COLOR_ATTACHMENT0,Xt.__webglTexture,B,Gt+Ze):D.framebufferTexture2D(D.READ_FRAMEBUFFER,D.COLOR_ATTACHMENT0,D.TEXTURE_2D,Xt.__webglTexture,B),Yn?D.framebufferTextureLayer(D.DRAW_FRAMEBUFFER,
 D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FRAMEBUFFER,D.COLOR_ATTACHMENT0,D.TEXTURE_2D,Me.__webglTexture,ht),B!==0?D.blitFramebuffer(St,Dt,St+_t,Dt+lt,vt,Vt,vt+_t,Vt+lt,D.COLOR_BUFFER_BIT,D.NEAREST):Yn?D.copyTexSubImage3D(yt,ht,vt,Vt,oe+Ze,St,Dt,_t,lt):D.copyTexSubImage2D(yt,ht,vt,Vt,St,Dt,_t,lt);ut.bindFramebuffer(D.READ_FRAMEBUFFER,null),ut.bindFramebuffer(D.DRAW_FRAMEBUFFER,null)}else Yn?v.isDataTexture||v.isData3DTexture?D.texSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,Se,jt.data):P.isCompressedArrayTexture?D.compressedTexSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,jt.data):D.texSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,Se,jt):v.isDataTexture?D.texSubImage2D(D.TEXTURE_2D,ht,vt,Vt,_t,lt,Kt,Se,jt.data):v.isCompressedTexture?D.compressedTexSubImage2D(D.TEXTURE_2D,ht,vt,Vt,jt.width,jt.height,Kt,jt.data):D.texSubImage2D(D.TEXTURE_2D,ht,vt,Vt,_t,lt,Kt,Se,jt);ut.pixelStorei(D.UNPACK_ROW_LENGTH,we),ut.pixelStorei(D.UNPACK_IMAGE_HEIGHT,qt),ut.pixelStorei(D.UNPACK_SKIP_PIXELS,qn),ut.pixelStorei(D.UNPACK_SKIP_ROWS,be),ut.pixelStorei(D.UNPACK_SKIP_IMAGES,ws),ht===0&&P.generateMipmaps===!0&&P.mipmapsAutoUpdate===!0&&D.generateMipmap(yt),ut.unbindTexture()},this.initRenderTarget=function(v){Et.get(v).__webglFramebuffer===void 0&&Pt.setupRenderTarget(v)},this.initTexture=function(v){v.isCubeTexture?Pt.setTextureCube(v,0):v.isData3DTexture?Pt.setTexture3D(v,0):v.isDataArrayTexture||v.isCompressedArrayTexture?Pt.setTexture2DArray(v,0):Pt.setTexture2D(v,0),ut.unbindTexture()},this.resetState=function(){q=0,G=0,et=null,ut.reset(),rt.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return Xe}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(t){this._outputColorSpace=t;let e=this.getContext();e.drawingBufferColorSpace=Ht._getDrawingBufferColorSpace(t),e.unpackColorSpace=Ht._getUnpackColorSpace()}};return eh(Em);})();
     </script>
-    <script>
+    <script id="line-rules">
       // Line crews share the original valley, income and sight rules. All times are tenths of a second.
       const LineGame = (() => {
         const work = { extend: 52, boost: 44, scout: 20, cut: 44, watch: 0, reset: 50 }
@@ -7075,6 +7075,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             events: [],
             tutorial,
             scoutAt: 0,
+            followUp: null,
           }
         }
         // Crews drive on the public roads, including roads without a working cable.
@@ -7090,8 +7091,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               }
           return routes
         })
-        function plan(c, m) {
-          const routes = paths[c.at]
+        function plan(at, m) {
+          const routes = paths[at]
           const path =
             m.k === 'cut'
               ? links[m.i].map((i) => routes[i]).sort((a, b) => a.length - b.length)[0]
@@ -7133,13 +7134,70 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           return { seen, lit, rate: rate[p], legal, rivals }
         }
-        function send(s, p, c, m) {
-          if (s.t >= limit || c.job || !read(s, p).legal.some((other) => same(other, m))) return false
-          const j = plan(c, m)
-          if (!j.total || j.total > limit - s.t) return false
-          if (m.k === 'cut') s.cuts[p] = 0
-          c.job = j
+        const meetsDeadline = (s, eta) => s.t + eta <= limit
+        function assignment(s, p, m, selected) {
+          if (!read(s, p).legal.some((other) => same(other, m))) return { status: 'unavailable' }
+          const candidates = []
+          for (const [crew, c] of s.teams[p].entries()) {
+            if (selected !== -1 && selected !== crew) continue
+            const job = plan(c.job ? c.job.path.at(-1) : c.at, m)
+            if (!job.total) continue
+            const wait = c.job ? c.job.total - c.job.spent : 0
+            candidates.push({ crew, job, wait, eta: wait + job.total })
+          }
+          candidates.sort(
+            (a, b) => Number(!!a.wait) - Number(!!b.wait) || a.eta - b.eta || a.crew - b.crew,
+          )
+          const best = candidates[0]
+          if (!best) return { status: 'already-there' }
+          return { ...best, status: meetsDeadline(s, best.eta) ? 'ready' : 'too-late' }
+        }
+        function forecast(s, m, selected = -1) {
+          const { status, crew, job, wait, eta } = assignment(s, 0, m, selected)
+          if (!job) return { status }
+          const team = s.teams[0]
+          const { at } = team[crew]
+          const leavesGuard =
+            !wait && s.owner[at] === 0 && !team.some((c, n) => n !== crew && !c.job && c.at === at)
+          return {
+            status, crew, wait, eta,
+            path: job.path.slice(),
+            travel: job.travel,
+            work: job.total - job.travel,
+            guardDeparture: leavesGuard ? at : null,
+          }
+        }
+        function start(s, p, crew, job) {
+          if (job.k === 'cut') s.cuts[p] = 0
+          s.teams[p][crew].job = job
+        }
+        function dispatch(s, p, crew, m) {
+          const { status, job, wait } = assignment(s, p, m, crew)
+          if (status !== 'ready' || wait) return false
+          start(s, p, crew, job)
           return true
+        }
+        function submit(s, m, selected = -1) {
+          const { status, crew, job, wait } = assignment(s, 0, m, selected)
+          if (wait && s.followUp?.crew === crew && same(s.followUp.order, m)) {
+            clearFollowUp(s)
+            return { status: 'cleared', crew }
+          }
+          if (status !== 'ready') return { status }
+          if (wait) {
+            s.followUp = { crew, order: { k: m.k, i: m.i } }
+            return { status: 'queued', crew }
+          }
+          start(s, 0, crew, job)
+          return { status: 'started', crew }
+        }
+        function clearFollowUp(s) {
+          s.followUp = null
+        }
+        function restoreFollowUp(s, legacyQueue) {
+          if (!Object.hasOwn(s, 'followUp')) {
+            s.followUp = legacyQueue ? { crew: legacyQueue.n, order: legacyQueue.m } : null
+          }
         }
         function label(m) {
           if (m.k === 'watch') return 'Guard ' + point(m.i)
@@ -7177,7 +7235,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           } else if (k === 'cut') {
             const watcher = guard(s, 1 - p, i)
             if (watcher) {
-              watcher.job = plan(watcher, { k: 'reset', i: watcher.at })
+              watcher.job = plan(watcher.at, { k: 'reset', i: watcher.at })
               text = (p ? 'West' : 'East') + ' blocked the cut at ' + point(watcher.at) + '.'
               fx = 'clash'
             } else {
@@ -7205,7 +7263,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           return load
         }
-        function decide(s, c) {
+        function decide(s, crew) {
+          const c = s.teams[1][crew]
           const v = read(s, 1),
             attitude = s.style
           let best = null,
@@ -7213,8 +7272,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const threats = v.rivals.filter((r) => r.order?.k === 'cut').map((r) => r.order)
           for (const m of v.legal) {
             const { k, i } = m,
-              j = plan(c, m)
-            if (!j.total || s.t + j.total > limit) continue
+              j = plan(c.at, m)
+            if (!j.total || !meetsDeadline(s, j.total)) continue
             let value = 0
             if (k === 'watch') {
               const block = threats.some((t) => links[t.i].includes(i) && j.total <= t.total - t.spent)
@@ -7247,14 +7306,14 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             value += s.rng() * 0.95 - j.travel * (attitude === 2 ? 0.061 : 0.042)
             if (value > high) {
               high = value
-              best = m
+              best = j
             }
           }
-          if (best) send(s, 1, c, best)
+          if (best) start(s, 1, crew, best)
           c.ready = s.t + 15
         }
         function tick(s) {
-          if (s.t >= limit) return false
+          if (s.t >= limit) return { changed: false, followUp: null }
           let dirty = false
           s.t++
           for (let e = 0; e < links.length; e++) if (s.off[e] && !--s.off[e]) dirty = true
@@ -7304,14 +7363,28 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           if (s.t % 250 === 0) s.history.push([...s.score])
           if (!s.tutorial && s.t < limit)
-            for (const c of s.teams[1])
+            for (const [crew, c] of s.teams[1].entries())
               if (!c.job && s.t >= c.ready) {
-                decide(s, c)
+                decide(s, crew)
                 if (c.job) dirty = true
               }
-          return dirty || s.t === limit
+          let followUp = null
+          if (s.followUp) {
+            const { crew, order } = s.followUp
+            if (s.t === limit) {
+              clearFollowUp(s)
+              followUp = 'cleared'
+            } else if (!s.teams[0][crew].job) {
+              clearFollowUp(s)
+              followUp = dispatch(s, 0, crew, order) ? 'started' : 'unavailable'
+            }
+          }
+          return { changed: dirty || s.t === limit || followUp !== null, followUp }
         }
-        return { create, plan, send, tick, read, location, guard, watching, exposure, label, limit, leg }
+        return {
+          create, forecast, submit, dispatch, clearFollowUp, restoreFollowUp, tick,
+          read, location, guard, watching, exposure, label, limit, leg,
+        }
       })()
     </script>
     <script>
@@ -7900,7 +7973,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           el.classList.toggle('workRight', left < 130 || (p === 1 && left < width - 130))
           if (working) workSite(job, p, job.path.at(-1), u, w, elapsed / 10, progress)
         }
-        let previewOrder = null
+        let previewPath = null
         function render(time, frac) {
           const s = current,
             v = view
@@ -7945,8 +8018,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           for (const [p, team] of s.teams.entries())
             for (const [n, c] of team.entries()) drawCrew(s, v, p, n, c, time, frac)
           separateCrewPins()
-          if (previewOrder) {
-            const path = previewOrder.path
+          if (previewPath) {
+            const path = previewPath
             for (let i = 1; i < path.length; i++) {
               const a = path[i - 1],
                 b = path[i]
@@ -8046,8 +8119,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           move,
           magnify,
           align,
-          trace: (j) => {
-            previewOrder = j
+          trace: (path) => {
+            previewPath = path
           },
           zoom: () => zoom,
           camera: () => ({ dx, dy, zoom }),
@@ -8070,7 +8143,6 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           terrain,
           selected = -1,
           posting = false,
-          queue = null,
           focus = null
         let running = false,
           started = false,
@@ -8169,17 +8241,6 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           if (game.t === L.limit) return []
           return view.legal.filter((m) => (posting ? m.k === 'watch' : m.k !== 'watch'))
         }
-        function assign(m) {
-          const choices = []
-          for (const [n, c] of game.teams[0].entries()) {
-            if (selected !== -1 && selected !== n) continue
-            const wait = c.job ? c.job.total - c.job.spent : 0
-            const j = L.plan(c.job ? { at: c.job.path.at(-1) } : c, m)
-            if (!j.total) continue
-            choices.push({ c, n, j, wait, eta: wait + j.total })
-          }
-          return choices.sort((a, b) => Number(!!a.wait) - Number(!!b.wait) || a.eta - b.eta)[0]
-        }
         function pick(n) {
           if (step >= 0 || game.t === L.limit) return
           selected = selected === n ? -1 : n
@@ -8232,13 +8293,17 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             el.innerHTML = `<strong>${note}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
             return
           }
-          const a = assign(focus)
-          if (!a) {
+          const { status, crew, path, wait, travel, work, eta, guardDeparture } =
+            L.forecast(game, focus, selected)
+          if (status === 'already-there') {
             el.textContent = 'That crew is already in position.'
             return
           }
-          const { c, n, j, wait, eta } = a
-          terrain.trace(j)
+          if (status === 'unavailable') {
+            el.textContent = 'That order is no longer available.'
+            return
+          }
+          terrain.trace(path)
           const { k, i } = focus
           const gain = sites[i]?.[2]
           const estimate = k === 'cut' ? L.exposure(game, view, i, 1) : 0
@@ -8260,12 +8325,14 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                     : gain
                       ? '+' + gain + '/s while connected.'
                       : 'Relay · Connect all neighboring friendly sites.'
-          const guard = L.watching(game, 0, c.at)
           const warning =
-            !wait && guard && !game.teams[0].some((o) => o !== c && !o.job && o.at === c.at)
-              ? ' ' + crewName(n) + ' stops guarding ' + point(c.at) + '.'
+            guardDeparture !== null
+              ? ' ' + crewName(crew) + ' stops guarding ' + point(guardDeparture) + '.'
               : ''
-          el.innerHTML = `<strong>${crewName(n)} · ${L.label(j)} · ${(eta / 10).toFixed(1)}s</strong>${wait ? 'Queued · ' : ''}${(j.travel / 10).toFixed(1)}s travel + ${((j.total - j.travel) / 10).toFixed(1)}s work. ${eta > L.limit - game.t ? 'Too late to finish.' : benefit + warning}`
+          const time = (ticks) => (ticks / 10).toFixed(1) + 's'
+          const timing = (wait ? time(wait) + ' wait + ' : '') + time(travel) + ' travel + ' + time(work) + ' work.'
+          const detail = status === 'too-late' ? 'Too late to finish.' : benefit + warning
+          el.innerHTML = `<strong>${crewName(crew)} · ${L.label(focus)} · ${time(eta)}</strong>${timing} ${detail}`
         }
         function give(m) {
           if (!m || game.t === L.limit) return
@@ -8278,19 +8345,18 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               $('lineTip').textContent = 'Look for the gold arrow. ' + script.ask
               return
             }
-            if (!L.send(game, 0, game.teams[0][script.crew], m)) return
-            L.send(game, 1, game.teams[1][script.east], script.rival)
+            if (!L.dispatch(game, 0, script.crew, m)) return
+            L.dispatch(game, 1, script.east, script.rival)
             running = true
             last = performance.now()
           } else {
-            const a = assign(m)
-            if (!a) feedback = 'That crew is already there.'
-            else if (a.eta > L.limit - game.t) feedback = 'Too late for that order to finish.'
-            else if (a.wait) {
-              queue = queue && same(queue.m, m) && queue.n === a.n ? null : { m, n: a.n }
-              feedback = queue ? 'Queued for ' + crewName(a.n) + ' · ' + L.label(m) : 'Queue cleared.'
-            } else if (L.send(game, 0, a.c, m)) {
-              feedback = crewName(a.n) + ' · ' + L.label(m)
+            const { status, crew } = L.submit(game, m, selected)
+            if (status === 'already-there') feedback = 'That crew is already there.'
+            else if (status === 'too-late') feedback = 'Too late for that order to finish.'
+            else if (status === 'cleared') feedback = 'Queue cleared.'
+            else if (status === 'queued') feedback = 'Queued for ' + crewName(crew) + ' · ' + L.label(m)
+            else if (status === 'started') {
+              feedback = crewName(crew) + ' · ' + L.label(m)
               if (!started) toggle()
             } else feedback = 'That order is no longer available.'
             posting = false
@@ -8353,7 +8419,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                 .map((c, n) => {
                   const j = c.job
                   const guard = L.watching(game, 0, c.at)
-                  const next = queue?.n === n ? 'Next · ' + L.label(queue.m) : null
+                  const next = game.followUp?.crew === n ? 'Next · ' + L.label(game.followUp.order) : null
                   const status = j
                     ? j.k === 'reset'
                       ? 'Recovering after a block'
@@ -8466,7 +8532,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           })
           for (const el of $('lineTargets').querySelectorAll('.broken'))
             el.textContent = seconds(game.off[el.dataset.cable])
-          if (game.t % 10 === 0) preview()
+          if (focus || game.t % 10 === 0) preview()
           const alert = $('lineAlert')
           const danger = view.rivals.find((r) => r.order?.k === 'cut')?.order
           alert.hidden = !danger || game.t === L.limit
@@ -8491,7 +8557,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           dirty = true
         }
         function tick() {
-          const changed = L.tick(game)
+          const { changed, followUp } = L.tick(game)
           if (game.events[0] !== lastEvent && game.events.length) {
             lastEvent = game.events[0]
             feedback = ''
@@ -8499,18 +8565,15 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           if (game.t === L.limit) {
             running = false
-            queue = null
             sound.play(
               game.score[0] === game.score[1] ? 'draw' : game.score[0] > game.score[1] ? 'win' : 'loss',
             )
           } else if (step >= 0 && game.teams.flat().every((c) => !c.job)) {
             review = true
             running = false
-          } else if (queue && !game.teams[0][queue.n].job) {
-            const { n, m } = queue
-            queue = null
-            if (!L.send(game, 0, game.teams[0][n], m))
-              feedback = 'Queued order unavailable. Choose another.'
+          } else if (followUp === 'unavailable') {
+            focus = null
+            feedback = 'Queued order unavailable. Choose another.'
           }
           return changed
         }
@@ -8632,31 +8695,40 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             '</div>'
           $('lineReport').showModal()
         }
+        function duelSnapshot() {
+          return { game, started, selected, posting, lag, feedback, camera: terrain.camera() }
+        }
+        function restoreDuel(snapshot) {
+          ;({ game, started, selected, posting = false, lag = 0, feedback = '' } = snapshot)
+          L.restoreFollowUp(game, snapshot.queue)
+          // Older tabs may have saved a notification with a lettered crew name.
+          feedback = feedback.replace(/^(?:Crew |(Queued for ))?([AB]) · /, (_, prefix, letter) =>
+            (prefix || '') + crewName(letter === 'A' ? 0 : 1) + ' · ',
+          )
+          if (snapshot.camera) terrain.restoreCamera(snapshot.camera)
+          else terrain.magnify(0)
+        }
         function tour() {
           pause()
           if (returnTo) {
-            game = returnTo.game
-            started = returnTo.started
-            queue = returnTo.queue
-            selected = returnTo.selected
+            restoreDuel(returnTo)
             returnTo = null
             step = -1
           } else {
-            returnTo = { game, started, queue, selected }
+            returnTo = duelSnapshot()
             game = L.create(seed, style, true)
             started = true
             step = 0
             selected = lessons[step].crew
-            queue = null
+            posting = false
+            feedback = ''
+            lag = 0
+            terrain.magnify(0)
           }
           review = false
-          posting = false
           lastEvent = game.events[0]
           focus = null
-          feedback = ''
-          lag = 0
           $('tour').textContent = step < 0 ? 'Tutorial' : 'Exit tutorial'
-          terrain.magnify(0)
           refresh()
         }
         function next() {
@@ -8740,16 +8812,16 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           started = posting = review = false
           lag = 0
           feedback = ''
-          queue = lastEvent = null
+          lastEvent = null
           if (snapshot) {
-            ;({ game, returnTo, step, started, review, selected, posting, queue, lag, feedback } = snapshot)
-            // Older tabs may have saved a notification with a lettered crew name.
-            feedback = feedback.replace(/^(?:Crew |(Queued for ))?([AB]) · /, (_, prefix, letter) =>
-              (prefix || '') + crewName(letter === 'A' ? 0 : 1) + ' · ',
-            )
+            ;({ returnTo, step, review } = snapshot)
+            restoreDuel(snapshot)
+            if (returnTo) {
+              L.restoreFollowUp(returnTo.game, returnTo.queue)
+              delete returnTo.queue
+            }
             lastEvent = game.events[0]
             $('tour').textContent = step < 0 ? 'Tutorial' : 'Exit tutorial'
-            terrain.restoreCamera(snapshot.camera)
           } else {
             game = L.create(seed, style)
             terrain.size()
@@ -8821,7 +8893,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             toggle()
           }
           if (e.key === 'Escape' && step < 0) {
-            queue = null
+            L.clearFollowUp(game)
             auto()
           }
           if (e.altKey) return
@@ -8846,10 +8918,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           exit,
           pause,
           active: () => !!game,
-          snapshot: () => ({
-            game, returnTo, step, started, review, selected, posting, queue, lag, feedback,
-            camera: terrain.camera(),
-          }),
+          snapshot: () => ({ ...duelSnapshot(), returnTo, step, review }),
           auto,
           pick,
           watch,
