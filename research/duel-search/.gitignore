@@ -1,0 +1,14 @@
+search1
+refine
+climb2
+batch2
+replay
+slowcheck
+parity/bot
+second-family/trainb
+second-family/testb
+playtest/out/
+playtest/shots/
+page/game.html
+__pycache__/
+*.bin
