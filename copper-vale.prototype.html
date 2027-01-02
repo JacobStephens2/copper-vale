@@ -1909,7 +1909,7 @@
         color: #e9eddf;
         border-color: #a8c5bc;
       }
-      #lineTargets .worth {
+      #lineTargets .guardPay {
         color: #ffe178;
       }
       #lineTargets button {
@@ -2750,25 +2750,31 @@
       </p>
       <p>
         <b>Click 1 or 2 on the map</b> to direct that crew. Click it again or choose Auto to send the
-        nearest free crew. Click a site or line to start. Crews travel one road every 1.8s and finish
-        each job before moving again.
+        nearest free crew. Click a site or line to start. Crews travel one road every
+        <span data-rule="leg">1.8s</span> and finish each job before moving again.
       </p>
       <p>
-        <b>＋ Build</b> in 5.2s. Link all adjacent friendly sites. First to finish claims it. A tie
-        closes it. <b>↑ Boost</b> once per paying site in 4.4s for +2/s and a fresh charge.
+        <b>＋ Build</b> in <span data-rule="extend">5.2s</span>. Link all adjacent friendly sites. First
+        to finish claims it. A tie closes it. <b>↑ Boost</b> once per paying site in
+        <span data-rule="boost">4.4s</span> for <span data-rule="gain">+2/s</span> and a fresh
+        charge<span data-rule="charges"></span>.
       </p>
       <p>
-        <b>? Scout</b> a hidden site or an East site. Roads are public, so you can drive to rival
-        towns and relays. A 2s survey reveals nearby sites and orders for 22s. East keeps the site.
-        To disrupt its income, look for ✂ on a line.
+        <b>? Scout</b> a hidden site or an East site. Roads are public, so you can drive to rival towns
+        and relays. A <span data-rule="survey">2s</span> survey reveals nearby sites and orders for
+        <span data-rule="scan">22s</span>. East keeps the site. To disrupt its income, look for ✂ on a
+        line.
       </p>
       <p>
-        <b>✂ Cut</b> a visible rival line bordering your grid. Spend a charge to cut power for 14s after
-        4.4s of work. A loop can keep sites lit.
+        <b>✂ Cut</b> a visible rival line bordering your grid. Spend a charge to cut power for
+        <span data-rule="outage">14s</span> after <span data-rule="cut">4.4s</span> of work. A loop can
+        keep sites lit.
       </p>
       <p>
-        <b>⬟ Guard</b> by leaving a crew idle on a friendly site. It blocks one cut on any touching line,
-        then recovers for 5s. Use <b>Guard site</b> to move a crew into position.
+        <b>⬟ Guard</b> by leaving a crew idle on a friendly site. It blocks one cut on any touching
+        line, then recovers for <span data-rule="reset">5s</span>.<span data-rule="stall"></span
+        ><span data-rule="capture"></span><span data-rule="guardPay"></span> Use
+        <b>Guard site</b> to move a crew into position.
       </p>
       <p class="small">
         Select crews with 1 and 2 or Q and W. Queue one follow-up for either busy crew. Esc clears it.
@@ -2933,9 +2939,14 @@
             [u, v] = sites[b]
           if (Math.hypot(x - u, y - v) < 158) links.push([a, b])
         }
-      const near = sites.map((_, i) =>
-        links.flatMap(([a, b], e) => (a === i ? [[b, e]] : b === i ? [[a, e]] : [])),
-      )
+      const neighbors = (roads) =>
+        sites.map((_, i) =>
+          roads.flatMap(([a, b, e]) => (a === i ? [[b, e]] : b === i ? [[a, e]] : [])),
+        )
+      const roads = links.map(([a, b], e) => [a, b, e])
+      const near = neighbors(roads)
+      // Every mode plays this valley unless it passes a rule set with its own payouts and roads.
+      const valley = { pay: sites.map((site) => site[2]), roads, near }
       const turns = 12
       const home = [11, 17]
       const point = (i) => sites[i][3],
@@ -2965,17 +2976,17 @@
           t: 0,
         }
       }
-      function power(s) {
+      function power(s, { pay, near } = valley) {
         const lit = new Set(home)
         for (const a of lit)
           for (const [b, e] of near[a]) {
             if (s.owner[a] === s.owner[b] && !s.off[e]) lit.add(b)
           }
         const rate = [0, 0]
-        for (const i of lit) rate[s.owner[i]] += sites[i][2] + s.up[i]
+        for (const i of lit) rate[s.owner[i]] += pay[i] + s.up[i]
         return { lit, rate }
       }
-      function visibility(g, p, lit) {
+      function visibility(g, p, lit, { near } = valley) {
         const seen = new Set()
         for (const i of lit)
           if (g.owner[i] === p) {
@@ -2993,19 +3004,20 @@
         return seen
       }
       // Estimate a threatened line from West's own connections alone.
-      function atRisk(g, e) {
+      function atRisk(g, e, rules = valley) {
         const off = g.off.slice()
         off[e] = 1
-        return power(g).rate[0] - power({ ...g, off }).rate[0]
+        return power(g, rules).rate[0] - power({ ...g, off }, rules).rate[0]
       }
-      function orders(s, p) {
-        const { lit } = power(s),
+      function orders(s, p, rules = valley) {
+        const { pay, roads, near } = rules
+        const { lit } = power(s, rules),
           available = new Set(),
           targets = new Set(),
           result = []
         for (const i of lit)
           if (s.owner[i] === p) {
-            if (sites[i][2] && !s.up[i]) result.push({ k: 'boost', i })
+            if (pay[i] && !s.up[i]) result.push({ k: 'boost', i })
             for (const [j] of near[i]) {
               if (s.owner[j] === -1) available.add(j)
               if (s.owner[j] === 1 - p) targets.add(j)
@@ -3013,7 +3025,7 @@
           }
         for (const i of available) result.push({ k: 'extend', i })
         if (s.cuts[p])
-          links.forEach(([a, b], i) => {
+          roads.forEach(([a, b, i]) => {
             if (
               lit.has(a) &&
               lit.has(b) &&
@@ -3465,6 +3477,7 @@
         fieldGame.halt()
         pauseLive()
         if (id === 'book') bookPage(0)
+        if (id === 'lineRules') lineMode.explain()
         if (id === 'liveRules')
           $('liveRules').querySelector('.main').textContent =
             live.step < 0 ? 'Learn with Nell' : 'Back to Nell'
@@ -3487,13 +3500,47 @@
           'Builds a watchtower and favors the central and south crossings.',
           'Sends fast raiding groups into your economy.',
         ]
-        const notes = () => ($('mode').value === 'command' ? rivalNotes : habits)
+        const rivals = () =>
+          $('mode').value === 'lines'
+            ? lineMode.rivals($('ruleSet')?.value)
+            : styles.map((name, i) => ({
+                name,
+                habit: ($('mode').value === 'command' ? rivalNotes : habits)[i],
+              }))
+        const ruleChoices = lineMode.ruleChoices()
+        const rulePicker =
+          ruleChoices.length > 1
+            ? `<label id="ruleChoice">Rules<select id="ruleSet">${ruleChoices.map((r) => `<option value="${r.id}" ${r.id === lineMode.rules() ? 'selected' : ''}>${r.name}</option>`).join('')}</select></label>`
+            : ''
         $('new').innerHTML =
           dialogTitle('New match') +
-          `<label>Game mode<select id="mode"><option value="lines" ${lines ? 'selected' : ''}>Line crews · 3D network</option><option value="command" ${rts ? 'selected' : ''}>Field trial · Units and buildings</option><option value="live" ${live ? 'selected' : ''}>Grid duel · Fog of war</option><option value="classic" ${!lines && !rts && !live ? 'selected' : ''}>Simultaneous rounds · Open map</option></select></label><label>Choose one rival<select id="rival">${styles.map((t, i) => `<option value="${i}" ${i === style ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p id="habit">${habits[style]}</p><p class="small">Starting a new match will replace your current game.</p><button class="main" onclick="style=+$('rival').value;seed=1+Math.floor(Math.random()*99999);$('new').close();lineMode.exit();if($('mode').value==='lines')lineMode.start();else if($('mode').value==='command')fieldGame.start();else{fieldGame.exit();if($('mode').value==='live')freshLive();else restart()}">Start a new duel</button>`
-        $('mode').onchange = $('rival').onchange = () =>
-          ($('habit').textContent = notes()[+$('rival').value])
-        $('mode').onchange()
+          `<label>Game mode<select id="mode"><option value="lines" ${lines ? 'selected' : ''}>Line crews · 3D network</option><option value="command" ${rts ? 'selected' : ''}>Field trial · Units and buildings</option><option value="live" ${live ? 'selected' : ''}>Grid duel · Fog of war</option><option value="classic" ${!lines && !rts && !live ? 'selected' : ''}>Simultaneous rounds · Open map</option></select></label>${rulePicker}<label>Choose one rival<select id="rival"></select></label><p id="habit"></p><p class="small">Starting a new match will replace your current game.</p><button class="main" id="startNew">Start a new duel</button>`
+        function listRivals() {
+          const list = rivals()
+          const chosen = $('rival').value || style
+          $('rival').innerHTML = list.map((r, i) => `<option value="${i}">${r.name}</option>`).join('')
+          $('rival').value = list[chosen] ? chosen : 0
+          $('rival').onchange()
+          if (rulePicker) $('ruleChoice').style.display = $('mode').value === 'lines' ? '' : 'none'
+        }
+        $('rival').onchange = () => ($('habit').textContent = rivals()[+$('rival').value].habit)
+        $('mode').onchange = listRivals
+        if (rulePicker) $('ruleSet').onchange = listRivals
+        listRivals()
+        // An inline handler would set the button's own style instead of the rival.
+        $('startNew').onclick = () => {
+          const mode = $('mode').value
+          style = +$('rival').value
+          seed = 1 + Math.floor(Math.random() * 99999)
+          $('new').close()
+          lineMode.exit()
+          if (rulePicker) lineMode.choose($('ruleSet').value)
+          if (mode === 'lines') return lineMode.start()
+          if (mode === 'command') return fieldGame.start()
+          fieldGame.exit()
+          if (mode === 'live') freshLive()
+          else restart()
+        }
         show('new')
       }
       function restart(n = -1) {
@@ -7053,15 +7100,70 @@ _t!==void 0&&(gt=gt[_t],Array.isArray(gt)&&(gt=gt[0])),gt)if(P>=0&&P<=v.width-F&
 D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FRAMEBUFFER,D.COLOR_ATTACHMENT0,D.TEXTURE_2D,Me.__webglTexture,ht),B!==0?D.blitFramebuffer(St,Dt,St+_t,Dt+lt,vt,Vt,vt+_t,Vt+lt,D.COLOR_BUFFER_BIT,D.NEAREST):Yn?D.copyTexSubImage3D(yt,ht,vt,Vt,oe+Ze,St,Dt,_t,lt):D.copyTexSubImage2D(yt,ht,vt,Vt,St,Dt,_t,lt);ut.bindFramebuffer(D.READ_FRAMEBUFFER,null),ut.bindFramebuffer(D.DRAW_FRAMEBUFFER,null)}else Yn?v.isDataTexture||v.isData3DTexture?D.texSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,Se,jt.data):P.isCompressedArrayTexture?D.compressedTexSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,jt.data):D.texSubImage3D(yt,ht,vt,Vt,oe,_t,lt,gt,Kt,Se,jt):v.isDataTexture?D.texSubImage2D(D.TEXTURE_2D,ht,vt,Vt,_t,lt,Kt,Se,jt.data):v.isCompressedTexture?D.compressedTexSubImage2D(D.TEXTURE_2D,ht,vt,Vt,jt.width,jt.height,Kt,jt.data):D.texSubImage2D(D.TEXTURE_2D,ht,vt,Vt,_t,lt,Kt,Se,jt);ut.pixelStorei(D.UNPACK_ROW_LENGTH,we),ut.pixelStorei(D.UNPACK_IMAGE_HEIGHT,qt),ut.pixelStorei(D.UNPACK_SKIP_PIXELS,qn),ut.pixelStorei(D.UNPACK_SKIP_ROWS,be),ut.pixelStorei(D.UNPACK_SKIP_IMAGES,ws),ht===0&&P.generateMipmaps===!0&&P.mipmapsAutoUpdate===!0&&D.generateMipmap(yt),ut.unbindTexture()},this.initRenderTarget=function(v){Et.get(v).__webglFramebuffer===void 0&&Pt.setupRenderTarget(v)},this.initTexture=function(v){v.isCubeTexture?Pt.setTextureCube(v,0):v.isData3DTexture?Pt.setTexture3D(v,0):v.isDataArrayTexture||v.isCompressedArrayTexture?Pt.setTexture2DArray(v,0):Pt.setTexture2D(v,0),ut.unbindTexture()},this.resetState=function(){q=0,G=0,et=null,ut.reset(),rt.reset()},typeof __THREE_DEVTOOLS__<"u"&&__THREE_DEVTOOLS__.dispatchEvent(new CustomEvent("observe",{detail:this}))}get coordinateSystem(){return Xe}get outputColorSpace(){return this._outputColorSpace}set outputColorSpace(t){this._outputColorSpace=t;let e=this.getContext();e.drawingBufferColorSpace=Ht._getDrawingBufferColorSpace(t),e.unpackColorSpace=Ht._getUnpackColorSpace()}};return eh(Em);})();
     </script>
     <script id="line-rules">
-      // Line crews share the original valley, income and sight rules. All times are tenths of a second.
+      // Rule sets for Line crews, as plain data. All times are tenths of a second.
+      const lineRuleSets = {
+        classic: {
+          name: 'Classic',
+          offered: true, // Listed under New match
+          work: { extend: 52, boost: 44, scout: 20, cut: 44, watch: 0, reset: 50 },
+          leg: 18, // Driving one road
+          outage: 140,
+          scan: 220,
+          boost: 2, // Pay per second added by a boost
+          charges: 1, // Most a company can hold. Both start with one.
+          stall: 0, // Recovery for a crew whose cut was blocked
+          guardPay: 0, // Extra pay per second at a lit, paying site with an idle crew
+          capture: false, // Whether a block wins the guard's company a charge
+          pay: null, // 29 payouts that replace the ones in sites
+          closed: [], // Indexes into links with no road and no line
+          // Three or four rivals, each { name, habit, ...parameters for planDecide }. Null keeps
+          // the usual three, who use decide.
+          rivals: null,
+        },
+      }
+      // Line crews share the original valley, income and sight rules.
       const LineGame = (() => {
-        const work = { extend: 52, boost: 44, scout: 20, cut: 44, watch: 0, reset: 50 }
-        const leg = 18,
-          limit = 1000
+        const limit = 1000
         const crew = (at, ready) => ({ at, job: null, ready })
-        function create(seed, style, tutorial = false) {
+        // Crews drive on the public roads, including roads without a working cable.
+        const routesOver = (near) =>
+          sites.map((_, start) => {
+            const routes = []
+            routes[start] = [start]
+            const queue = [start]
+            for (const i of queue)
+              for (const [j] of near[i])
+                if (!routes[j]) {
+                  routes[j] = [...routes[i], j]
+                  queue.push(j)
+                }
+            return routes
+          })
+        // Fill anything a set leaves out from classic, then work out its map.
+        function prepareRules(id, data) {
+          const { classic } = lineRuleSets
+          const rules = { ...classic, offered: false, ...data, id }
+          rules.work = { ...classic.work, ...data.work }
+          rules.pay ??= valley.pay
+          rules.roads = roads.filter(([, , e]) => !rules.closed.includes(e))
+          rules.near = neighbors(rules.roads)
+          rules.paths = routesOver(rules.near)
+          return rules
+        }
+        // A page can add sets before this script runs. Classic always stays as it is.
+        const ruleSets = Object.fromEntries(
+          Object.entries({
+            ...lineRuleSets,
+            ...globalThis.COPPER_VALE_RULES,
+            classic: lineRuleSets.classic,
+          }).map(([id, data]) => [id, prepareRules(id, data)]),
+        )
+        // Saves from before rule sets are classic.
+        const rulesOf = (s) => ruleSets[s.rules ?? 'classic']
+        function create(seed, style, tutorial = false, rulesId = 'classic') {
           return {
             ...begin(),
+            rules: rulesId,
             teams: [
               [crew(7, 0), crew(12, 0)],
               [crew(21, 12), crew(16, 26)],
@@ -7078,20 +7180,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             followUp: null,
           }
         }
-        // Crews drive on the public roads, including roads without a working cable.
-        const paths = sites.map((_, start) => {
-          const routes = []
-          routes[start] = [start]
-          const queue = [start]
-          for (const i of queue)
-            for (const [j] of near[i])
-              if (!routes[j]) {
-                routes[j] = [...routes[i], j]
-                queue.push(j)
-              }
-          return routes
-        })
-        function plan(at, m) {
+        function plan(s, at, m) {
+          const { paths, leg, work } = rulesOf(s)
           const routes = paths[at]
           const path =
             m.k === 'cut'
@@ -7100,20 +7190,28 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const travel = (path.length - 1) * leg
           return { ...m, path, travel, total: travel + work[m.k], spent: 0 }
         }
-        function location(c) {
+        function location(s, c) {
           const j = c.job
           if (!j) return { from: c.at, to: c.at, mix: 0 }
+          const { leg } = rulesOf(s)
           const n = Math.min(j.path.length - 1, Math.floor(j.spent / leg))
           return { from: j.path[n], to: j.path[n + 1] ?? j.path[n], mix: (j.spent % leg) / leg }
         }
         const watching = (s, p, i, except) =>
           s.owner[i] === p && s.teams[p].find((c) => c !== except && !c.job && c.at === i)
         const guard = (s, p, e) => links[e].map((i) => watching(s, p, i)).find(Boolean)
+        // Sites earning guard pay. Two crews at one site count once.
+        function staffed(s, p, lit) {
+          const { guardPay, pay } = rulesOf(s)
+          const idle = guardPay ? s.teams[p].filter((c) => !c.job).map((c) => c.at) : []
+          return new Set(idle.filter((i) => pay[i] && s.owner[i] === p && lit.has(i)))
+        }
         function read(s, p) {
-          const { lit, rate } = power(s)
-          const seen = visibility(s, p, lit)
+          const rules = rulesOf(s)
+          const { lit, rate } = power(s, rules)
+          const seen = visibility(s, p, lit, rules)
           if (s.t === limit) sites.forEach((_, i) => seen.add(i))
-          const available = orders(s, p).filter(
+          const available = orders(s, p, rules).filter(
             (m) => m.k !== 'hold' && (m.k !== 'cut' || links[m.i].every((i) => seen.has(i))),
           )
           sites.forEach((_, i) => {
@@ -7123,17 +7221,18 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const legal = available.filter((m) => !s.teams[p].some((c) => same(c.job, m)))
           const rivals = []
           for (const c of s.teams[1 - p]) {
-            const { from, to } = location(c)
+            const { from, to } = location(s, c)
             if (!seen.has(from) || !seen.has(to)) continue
             const j = c.job
             // Movement is visible, but only an active survey or actual work reveals the order.
             const surveyed = s.scans[p].some(
-              (scan) => scan.i === from || near[scan.i].some(([i]) => i === from),
+              (scan) => scan.i === from || rules.near[scan.i].some(([i]) => i === from),
             )
             const known = j && (j.spent >= j.travel || surveyed)
             rivals.push({ c, order: known ? j : null })
           }
-          return { seen, lit, rate: rate[p], legal, rivals }
+          const guardIncome = staffed(s, p, lit).size * rules.guardPay
+          return { seen, lit, rate: rate[p] + guardIncome, legal, rivals }
         }
         const meetsDeadline = (s, eta) => s.t + eta <= limit
         function assignment(s, p, m, selected) {
@@ -7141,7 +7240,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const candidates = []
           for (const [crew, c] of s.teams[p].entries()) {
             if (selected !== -1 && selected !== crew) continue
-            const job = plan(c.job ? c.job.path.at(-1) : c.at, m)
+            const job = plan(s, c.job ? c.job.path.at(-1) : c.at, m)
             if (!job.total) continue
             const wait = c.job ? c.job.total - c.job.spent : 0
             candidates.push({ crew, job, wait, eta: wait + job.total })
@@ -7168,7 +7267,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
         }
         function start(s, p, crew, job) {
-          if (job.k === 'cut') s.cuts[p] = 0
+          if (job.k === 'cut') s.cuts[p]--
           s.teams[p][crew].job = job
         }
         function dispatch(s, p, crew, m) {
@@ -7211,7 +7310,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         function complete(s, p, c, m, deadHeat) {
           const { k, i } = m
           if (k === 'reset') return
-          const shown = !p || k === 'cut' || visibility(s, 0, power(s).lit).has(i)
+          const rules = rulesOf(s)
+          const shown = !p || k === 'cut' || visibility(s, 0, power(s, rules).lit, rules).has(i)
           const who = p ? 'East' : 'West'
           let text = who + ' · ' + label(m),
             fx = p ? 'hint' : k
@@ -7227,22 +7327,33 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             }
             s.owner[i] = p
           } else if (k === 'boost') {
-            s.up[i] = 2
-            s.cuts[p] = 1
+            s.up[i] = rules.boost
+            s.cuts[p] = Math.min(rules.charges, s.cuts[p] + 1)
           } else if (k === 'scout') {
-            s.scans[p].push({ i, left: 220 })
+            s.scans[p].push({ i, left: rules.scan })
             if (p) s.scoutAt = s.t + 130
           } else if (k === 'cut') {
             const watcher = guard(s, 1 - p, i)
             if (watcher) {
-              watcher.job = plan(watcher.at, { k: 'reset', i: watcher.at })
-              text = (p ? 'West' : 'East') + ' blocked the cut at ' + point(watcher.at) + '.'
+              watcher.job = plan(s, watcher.at, { k: 'reset', i: watcher.at })
+              // The attacker may already be recovering if it blocked a cut on this same tick.
+              if (rules.stall && !c.job)
+                c.job = { ...plan(s, c.at, { k: 'reset', i: c.at }), total: rules.stall }
+              text = (p ? 'West' : 'East') + ' blocked the cut at ' + point(watcher.at)
+              if (rules.capture && s.cuts[1 - p] < rules.charges) {
+                s.cuts[1 - p]++
+                text += ' and won a charge'
+              }
+              text += '.'
               fx = 'clash'
             } else {
-              const lost = p ? atRisk(s, i) : 0
-              s.off[i] = 140
+              const lost = p ? atRisk(s, i, rules) : 0
+              s.off[i] = rules.outage
               text =
-                who + ' cut ' + edge(i) + (p ? (lost ? ' · −' + lost + '/s' : ' · Loop held') : ' · 14s')
+                who +
+                ' cut ' +
+                edge(i) +
+                (p ? (lost ? ' · −' + lost + '/s' : ' · Loop held') : ' · ' + rules.outage / 10 + 's')
               fx = 'cut'
             }
           }
@@ -7251,19 +7362,23 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         // A visible bypass makes a cut pointless. Estimate the downstream load from the
         // visible branch and distance to the generator. Unknown connections can foil the read.
         function exposure(s, v, e, owner) {
+          const { paths, near, pay } = rulesOf(s)
           const [a, b] = links[e]
           const remote = paths[home[owner]][a].length > paths[home[owner]][b].length ? a : b
           const branch = new Set([remote])
           let load = 0
           for (const i of branch) {
             if (i === home[owner] || i === (remote === a ? b : a)) return 0
-            load += sites[i][2] + s.up[i]
+            load += pay[i] + s.up[i]
             for (const [j, f] of near[i])
               if (f !== e && v.seen.has(j) && s.owner[j] === owner && !s.off[f]) branch.add(j)
           }
           return load
         }
+        // A decider returns the planned job for one of East's idle crews, or null to wait.
+        // It may only use what East can see, and s.rng() for chance.
         function decide(s, crew) {
+          const { near, pay, outage: blackout } = rulesOf(s)
           const c = s.teams[1][crew]
           const v = read(s, 1),
             attitude = s.style
@@ -7272,7 +7387,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const threats = v.rivals.filter((r) => r.order?.k === 'cut').map((r) => r.order)
           for (const m of v.legal) {
             const { k, i } = m,
-              j = plan(c.at, m)
+              j = plan(s, c.at, m)
             if (!j.total || !meetsDeadline(s, j.total)) continue
             let value = 0
             if (k === 'watch') {
@@ -7285,8 +7400,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               const allies = near[i].filter(([n]) => s.owner[n] === 1)
               const loop = allies.length > 1
               value =
-                sites[i][2] * 2.35 + (attitude === 0 ? 2 : 0) + (loop ? (attitude === 1 ? 4 : 1) : 0)
-              if (attitude === 2 && v.rate < 10 && sites[i][2]) value += 2
+                pay[i] * 2.35 + (attitude === 0 ? 2 : 0) + (loop ? (attitude === 1 ? 4 : 1) : 0)
+              if (attitude === 2 && v.rate < 10 && pay[i]) value += 2
               if (allies.some(([n]) => !v.lit.has(n))) value += 10
             } else if (k === 'scout') {
               if (v.seen.has(i) || s.t < s.scoutAt || !s.cuts[1]) continue
@@ -7300,7 +7415,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               if (guard(s, 0, i) || s.teams[1].some((other) => other.job?.k === 'cut')) continue
               const load = exposure(s, v, i, 0)
               if (!load) continue
-              const outage = Math.min(1, (limit - s.t - j.total) / 140)
+              const outage = Math.min(1, (limit - s.t - j.total) / blackout)
               value = (attitude === 2 ? 3 : 1) + Math.min(10, load) * 1.15 * outage
             }
             value += s.rng() * 0.95 - j.travel * (attitude === 2 ? 0.061 : 0.042)
@@ -7309,11 +7424,106 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               best = j
             }
           }
-          if (best) start(s, 1, crew, best)
-          c.ready = s.t + 15
+          return best
+        }
+        // The decider for rule sets with their own rivals. params is rivals[style] from the set.
+        // It prices every order East can see and takes the best. Holding a guard is one of them.
+        function planDecide(s, crew, w) {
+          const { near, pay, boost, outage, charges, guardPay } = rulesOf(s)
+          const c = s.teams[1][crew],
+            other = s.teams[1][1 - crew]
+          const v = read(s, 1),
+            second = s.t / 10
+          const foe = (i) => v.seen.has(i) && s.owner[i] === 0
+          const orders = v.rivals.filter((r) => r.order).map((r) => r.order)
+          const cuts = orders.filter((o) => o.k === 'cut')
+          const risk = w.guardRisk && second >= w.guardStart ? threatened(s, v, 1) : {}
+          const { post = 0 } = w
+          const posting = guardPay && post > 0.05 && second >= w.guardStart * 0.5
+          let best = null,
+            high = 0
+          for (const m of v.legal) {
+            const { k, i } = m,
+              j = plan(s, c.at, m)
+            if (!meetsDeadline(s, j.total)) continue
+            // Growth is worth less when little time is left to collect it.
+            const late = Math.min(1, (limit - s.t - j.total) / 400)
+            const patience = 1 - w.lateGrow * (1 - late)
+            let value = 0
+            if (k === 'boost') value = (w.boost * boost * 0.5 + (s.cuts[1] ? 0 : w.recharge)) * patience
+            else if (k === 'extend') {
+              if (orders.some((o) => same(o, m) && o.total - o.spent < j.total)) continue
+              const allies = near[i].filter(([n]) => s.owner[n] === 1)
+              const beyond = near[i].filter(([n]) => s.owner[n] !== 1 && !foe(n)).map(([n]) => pay[n])
+              value =
+                pay[i] * w.site +
+                w.extend +
+                Math.max(0, ...beyond) * w.reach +
+                (allies.length > 1 ? w.loop : 0) +
+                (allies.some(([n]) => !v.lit.has(n)) ? 8 : 0) +
+                (near[i].some(([n]) => foe(n)) ? w.border : 0)
+              value *= patience
+            } else if (k === 'cut') {
+              if (second < w.cutStart || second > w.cutEnd || guard(s, 0, i)) continue
+              if (charges < 2 && other.job?.k === 'cut') continue
+              const load = exposure(s, v, i, 0)
+              if (!load && w.cutLoop < 0.5) continue
+              value = load
+                ? w.cut + (Math.min(16, load) * w.cutLoad * Math.min(outage, limit - s.t - j.total)) / 140
+                : w.cutLoop * 2
+            } else if (k === 'scout') {
+              if (w.scout <= -5 || v.seen.has(i) || other.job?.k === 'scout') continue
+              if ((s.surveys ?? 0) * 13 > second) continue
+              const frontier = near[i].filter(([n]) => foe(n)).length
+              if (!frontier) continue
+              value = w.scout + frontier
+            } else {
+              const guarded = other.job ? other.job.k === 'watch' && other.job.i === i : other.at === i
+              if (guarded) continue
+              const near = cuts.some((o) => links[o.i].includes(i))
+              const inTime = near && j.travel <= Math.max(...cuts.map((o) => o.total - o.spent))
+              value = w.guardRisk * (risk[i] ?? 0) + (inTime ? w.guardThreat : 0)
+              if (posting && pay[i] && v.lit.has(i)) value += post * guardPay
+              if (!value) continue
+              if (i === c.at) {
+                if (value + 0.4 > high) {
+                  high = value + 0.4
+                  best = null
+                }
+                continue
+              }
+            }
+            value += s.rng() * 3 - j.travel * w.travel
+            if (value > high) {
+              high = value
+              best = j
+            }
+          }
+          if (best?.k === 'scout') s.surveys = (s.surveys ?? 0) + 1
+          return best
+        }
+        // Income each lit site would help protect if a crew stood there, by the worst single cut.
+        function threatened(s, v, p) {
+          const rules = rulesOf(s)
+          const risk = {}
+          const { rate } = power(s, rules)
+          const front = (i) =>
+            v.lit.has(i) &&
+            s.owner[i] === p &&
+            rules.near[i].some(([n]) => v.seen.has(n) && s.owner[n] === 1 - p)
+          for (const [a, b, e] of rules.roads) {
+            if (s.off[e] || s.owner[a] !== p || s.owner[b] !== p) continue
+            if (!v.lit.has(a) || !v.lit.has(b) || (!front(a) && !front(b))) continue
+            const off = s.off.slice()
+            off[e] = 1
+            const lost = rate[p] - power({ ...s, off }, rules).rate[p]
+            for (const i of [a, b]) risk[i] = Math.max(risk[i] ?? 0, lost)
+          }
+          return risk
         }
         function tick(s) {
           if (s.t >= limit) return { changed: false, followUpStatus: null }
+          const rules = rulesOf(s)
           let dirty = false
           s.t++
           for (let e = 0; e < links.length; e++) if (s.off[e] && !--s.off[e]) dirty = true
@@ -7329,7 +7539,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               const j = c.job
               if (!j) continue
               j.spent++
-              if (j.spent <= j.travel && j.spent % leg === 0) dirty = true
+              if (j.spent <= j.travel && j.spent % rules.leg === 0) dirty = true
               if (j.spent === j.total) {
                 c.at = j.path.at(-1)
                 c.job = null
@@ -7350,13 +7560,19 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             )
           }
           if (s.t % 10 === 0) {
-            const { lit, rate } = power(s)
+            const { lit, rate } = power(s, rules)
+            for (const p of [0, 1])
+              for (const i of staffed(s, p, lit)) {
+                rate[p] += rules.guardPay
+                s.score[p] += rules.guardPay
+                s.earned[p][i] += rules.guardPay
+              }
             // Older saves lack samples. Leave a gap for the seconds before the upgrade.
             s.income ??= []
             s.income[s.t / 10 - 1] = rate
             for (const i of lit) {
               const p = s.owner[i],
-                amount = sites[i][2] + s.up[i]
+                amount = rules.pay[i] + s.up[i]
               s.score[p] += amount
               s.earned[p][i] += amount
             }
@@ -7365,8 +7581,13 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           if (!s.tutorial && s.t < limit)
             for (const [crew, c] of s.teams[1].entries())
               if (!c.job && s.t >= c.ready) {
-                decide(s, crew)
-                if (c.job) dirty = true
+                const params = rules.rivals?.[s.style]
+                const job = params ? planDecide(s, crew, params) : decide(s, crew)
+                if (job) {
+                  start(s, 1, crew, job)
+                  dirty = true
+                }
+                c.ready = s.t + 15
               }
           let followUpStatus = null
           if (s.followUp) {
@@ -7383,7 +7604,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         }
         return {
           create, forecast, submit, dispatch, clearFollowUp, restoreFollowUp, tick,
-          read, location, guard, watching, exposure, label, limit, leg,
+          read, location, guard, watching, staffed, exposure, label, limit, ruleSets, rulesOf,
         }
       })()
     </script>
@@ -7392,6 +7613,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
       // as the scene, so zooming never changes which route a click selects.
       function makeDiorama(canvas) {
         const T = THREE
+        const mill = 4 // Sites paying this much or more get a windmill.
         const renderer = new T.WebGLRenderer({
           canvas,
           antialias: true,
@@ -7453,6 +7675,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           return { put, flush, clear }
         }
         const base = batch(2500),
+          trails = batch(1500),
           towns = batch(850),
           moving = batch(320)
         const rng = random(4937),
@@ -7518,17 +7741,21 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           )
         }
         // Timber causeways over the river, then a pale dotted trail between sites.
-        for (const [a, b] of links) {
-          const dx = x(b) - x(a),
-            dz = z(b) - z(a),
-            n = Math.ceil(Math.hypot(dx, dz) / 10),
-            rot = Math.atan2(dx, dz)
-          if (sites[a][2] === 4 || sites[b][2] === 4) beam(add, a, b, 1, '#bea171', 11, 1)
-          for (let k = 1; k < n; k++) {
-            const u = x(a) + (dx * k) / n,
-              v = z(a) + (dz * k) / n
-            add('box', bank(u, v) < 0 ? '#c28747' : '#938259', u, 2, v, 3.3, 1.7, 5, 0, rot)
+        function layRoads({ roads, pay }) {
+          trails.clear()
+          for (const [a, b] of roads) {
+            const dx = x(b) - x(a),
+              dz = z(b) - z(a),
+              n = Math.ceil(Math.hypot(dx, dz) / 10),
+              rot = Math.atan2(dx, dz)
+            if (pay[a] >= mill || pay[b] >= mill) beam(trails.put, a, b, 1, '#bea171', 11, 1)
+            for (let k = 1; k < n; k++) {
+              const u = x(a) + (dx * k) / n,
+                v = z(a) + (dz * k) / n
+              trails.put('box', bank(u, v) < 0 ? '#c28747' : '#938259', u, 2, v, 3.3, 1.7, 5, 0, rot)
+            }
           }
+          trails.flush()
         }
         for (let i = 0; i < sites.length; i++)
           if (i !== 14) {
@@ -7581,6 +7808,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         scene.add(mist)
         let lastSight = '',
           current,
+          rules,
           view,
           lastKey = ''
         function reveal(seen) {
@@ -7614,14 +7842,25 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
         function rebuild(s, v) {
           current = s
           view = v
+          if (rules !== LineGame.rulesOf(s)) {
+            rules = LineGame.rulesOf(s)
+            layRoads(rules)
+            lastKey = ''
+          }
           reveal(v.seen)
+          const earning = [0, 1].flatMap((p) => [...LineGame.staffed(s, p, v.lit)])
           const key =
-            lastSight + '|' + s.owner.join() + s.up.join() + s.off.map((t) => (t ? 1 : 0)).join()
+            lastSight +
+            '|' +
+            s.owner.join() +
+            s.up.join() +
+            s.off.map((t) => (t ? 1 : 0)).join() +
+            earning.join()
           if (key === lastKey) return
           lastKey = key
           towns.clear()
           const draw = towns.put
-          for (const [e, [a, b]] of links.entries()) {
+          for (const [a, b, e] of rules.roads) {
             const p = s.owner[a]
             if (!v.seen.has(a) || !v.seen.has(b) || p < 0 || s.owner[b] !== p) continue
             if (s.off[e]) {
@@ -7642,9 +7881,11 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               continue
             }
             const p = s.owner[i],
-              val = sites[i][2],
+              val = rules.pay[i],
               lit = v.lit.has(i)
-            const roof = p >= 0 ? (lit ? side[p] : '#6e7879') : val === 4 ? '#cc7828' : '#995b42'
+            const roof = p >= 0 ? (lit ? side[p] : '#6e7879') : val >= mill ? '#cc7828' : '#995b42'
+            // A gold rim marks a site that earns guard pay.
+            if (earning.includes(i)) draw('post', colors.gold, u, 5.5, w, 58, 4, 58)
             draw('post', p >= 0 ? side[p] : '#ffe4a8', u, 6, w, 49, 4, 49)
             draw('post', p === -2 ? '#858778' : '#f5dfac', u, 8, w, 41, 1, 41)
             if (p === -2) continue
@@ -7654,7 +7895,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                 draw('post', colors.dark, u + sign * 18, 24, w - 3, 8, 32, 8)
                 draw('knob', colors.gold, u + sign * 18, 43, w - 3, 11, 11, 11)
               }
-            } else if (val === 4) {
+            } else if (val >= mill) {
               draw('post', colors.cream, u, 22, w, 23, 29, 23)
               draw('cone', roof, u, 42, w, 34, 17, 34)
               draw('box', colors.wood, u, 13, w + 11, 7, 10, 3)
@@ -7932,7 +8173,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const samples = drives.get(job)
           const t = Math.min(job.spent + frac, job.travel)
           // Accelerate only at departure, then brake once at the end of the whole order.
-          const ramp = 4.5,
+          const ramp = Math.min(4.5, job.travel / 2),
             edge = Math.min(t, job.travel - t)
           const eased = edge < ramp ? (edge * edge) / (2 * ramp) : edge - ramp / 2
           const progress = eased / (job.travel - ramp)
@@ -7979,8 +8220,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             v = view
           moving.clear()
           const draw = moving.put
-          for (const i of [2, 26])
-            if (v.seen.has(i) && s.owner[i] !== -2) {
+          for (let i = 0; i < sites.length; i++)
+            if (rules.pay[i] >= mill && !home.includes(i) && v.seen.has(i) && s.owner[i] !== -2) {
               const angle = (v.lit.has(i) ? time * 0.8 : time * 0.17) + i
               for (let j = 0; j < 4; j++) {
                 const a = angle + (j * Math.PI) / 2
@@ -8000,7 +8241,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               }
               draw('knob', colors.wood, x(i), 34, z(i) + 15, 7, 7, 7)
             }
-          for (const [e, [a, b]] of links.entries()) {
+          for (const [a, b, e] of rules.roads) {
             const p = s.owner[a]
             if (
               p < 0 ||
@@ -8210,7 +8451,28 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             why: 'Now we have an income of eight per second. Crew 1 guards the mill and Crew 2 is close to East. In a full match, see how long you can afford to guard the mill.',
           },
         ]
+        // A link can ask for a rule set by id.
+        let linked = new URLSearchParams(location.search).get('rules')
+        if (linked && !Object.hasOwn(L.ruleSets, linked)) {
+          console.warn('Unknown rules: ' + linked)
+          linked = null
+        }
+        let rulesId = linked || 'classic'
         const crewName = (n) => 'Crew ' + (n + 1)
+        const span = (ticks) => ticks / 10 + 's'
+        // The rivals a set offers. match.style is an index into this list.
+        const rivals = (id = rulesId) =>
+          (L.ruleSets[id].rivals ?? styles).map((r, i) => ({
+            name: r?.name ?? styles[i],
+            habit: r?.habit ?? habits[i],
+          }))
+        const ruleName = () => (rulesId === 'classic' ? '' : ' · ' + L.ruleSets[rulesId].name)
+        // With room for one charge it's either there or not. Otherwise count them.
+        function chargeText(full, empty, unit) {
+          const { charges } = L.rulesOf(game)
+          if (charges > 1) return '⚡ ' + game.cuts[0] + ' of ' + charges + unit
+          return game.cuts[0] ? full : empty
+        }
         function stopPan() {
           keys.clear()
           panX = panY = vx = vy = 0
@@ -8279,13 +8541,15 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                 r.order
                   ? 'East · ' + L.label(r.order)
                   : r.c.job
-                    ? 'East traveling near ' + point(L.location(r.c).from)
+                    ? 'East traveling near ' + point(L.location(game, r.c).from)
                     : 'East at ' + point(r.c.at),
               )
               .join('<br>')
             const scan = game.scans[0].at(-1)
+            const { guardPay } = L.rulesOf(game)
             const prompt = posting
-              ? 'Choose one of your sites to guard.'
+              ? 'Choose one of your sites to guard.' +
+                (guardPay ? ` Lit towns and mills earn +${guardPay}/s while a crew stays.` : '')
               : game.events[0]?.text ||
                 'Select a crew with 1 or 2, or use Q or W. Click ＋ to build or ? to scout.'
             el.innerHTML = `<strong>${feedback || prompt}</strong>${detail || 'East’s crews are in the fog.'}${scan ? '<br>Scout · ' + point(scan.i) + ' · ' + seconds(scan.left) : ''}`
@@ -8303,29 +8567,44 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           terrain.trace(path)
           const { k, i } = focus
-          const gain = sites[i]?.[2]
+          const { pay, boost, charges, outage, scan, stall, guardPay, capture } = L.rulesOf(game)
+          const earning = L.staffed(game, 0, view.lit)
+          const gain = pay[i]
           const estimate = k === 'cut' ? L.exposure(game, view, i, 1) : 0
           const benefit =
             k === 'scout'
               ? view.seen.has(i)
-                ? 'East keeps this site. See nearby orders for 22s. Use ✂ on a line to cut power.'
-                : 'Reveal this site and its neighbors for 22s.'
+                ? `East keeps this site. See nearby orders for ${span(scan)}. Use ✂ on a line to cut power.`
+                : `Reveal this site and its neighbors for ${span(scan)}.`
               : k === 'watch'
-                ? 'Guard all lines touching this site while idle.'
+                ? (!guardPay || !gain
+                    ? ''
+                    : earning.has(i)
+                      ? `A crew already earns +${guardPay}/s here. `
+                      : `+${guardPay}/s while a crew stays${view.lit.has(i) ? '' : ' and the site has power'}. `) +
+                  'Guard all lines touching this site while idle.' +
+                  (capture ? ' A block wins you a charge if you have room.' : '')
                 : k === 'cut'
                   ? L.guard(game, 1, i)
-                    ? 'Guarded now. A block still costs your charge.'
+                    ? `Guarded now. A block still costs ${charges > 1 ? 'a' : 'your'} charge${stall ? ' and ' + span(stall) + ' to recover' : ''}.${capture ? ' East can win one.' : ''}`
                     : estimate
-                      ? 'About ' + estimate + '/s at risk for 14s. Fog can hide loops.'
+                      ? `About ${estimate}/s at risk for ${span(outage)}. Fog can hide loops.`
                       : 'No visible income at risk. Costs one charge.'
                   : k === 'boost'
-                    ? '+2/s and refill your charge.'
+                    ? `+${boost}/s` +
+                      (charges === 1
+                        ? ' and refill your charge.'
+                        : game.cuts[0] < charges
+                          ? ` and one more charge. You hold ${game.cuts[0]} of ${charges}.`
+                          : `. You already hold ${charges} charges.`)
                     : gain
-                      ? '+' + gain + '/s while connected.'
+                      ? `+${gain}/s while connected.` +
+                        (guardPay ? ` +${guardPay}/s more while a crew stays.` : '')
                       : 'Relay · Connect all neighboring friendly sites.'
           const warning =
             guardDeparture !== null
-              ? ' ' + crewName(crew) + ' stops guarding ' + point(guardDeparture) + '.'
+              ? ` ${crewName(crew)} stops guarding ${point(guardDeparture)}` +
+                (earning.has(guardDeparture) ? ` and earning its +${guardPay}/s.` : '.')
               : ''
           const time = (ticks) => (ticks / 10).toFixed(1) + 's'
           const timing = (wait ? time(wait) + ' wait + ' : '') + time(travel) + ' travel + ' + time(work) + ' work.'
@@ -8399,18 +8678,20 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           if (training) {
             const a = lessons[step]
             $('lineInfo').innerHTML =
-              `<div class="teacher">${nell(review)}<div><div class="eyebrow">Nell · ${step + 1} / 5</div><h3>${a.title}</h3></div></div><p id="lineTip">${waiting ? 'Watch both crews. The clock will pause when their work is done.' : review ? a.why : a.ask}</p>`
+              `<div class="teacher">${nell(review)}<div><div class="eyebrow">Nell · ${step + 1} / 5${rulesId === 'classic' ? '' : ' · Classic rules'}</div><h3>${a.title}</h3></div></div><p id="lineTip">${waiting ? 'Watch both crews. The clock will pause when their work is done.' : review ? a.why : a.ask}</p>`
           } else if (end) {
             const [w, e] = game.score
             $('lineInfo').innerHTML =
-              `<div class="eyebrow">Winter contract</div><h2>${w === e ? 'Draw' : w > e ? 'West wins' : 'East wins'}</h2><p>${w === e ? 'Both earned the same total.' : (w > e ? 'West' : 'East') + ' earned ' + Math.abs(w - e) + ' more points over 100 seconds.'}</p>` +
+              `<div class="eyebrow">Winter contract${ruleName()}</div><h2>${w === e ? 'Draw' : w > e ? 'West wins' : 'East wins'}</h2><p>${w === e ? 'Both earned the same total.' : (w > e ? 'West' : 'East') + ' earned ' + Math.abs(w - e) + ' more points over 100 seconds.'}</p>` +
               '<div class="incomeChart"></div>'
             drawIncome($('lineInfo').querySelector('.incomeChart'))
           } else {
             $('lineInfo').innerHTML = started
-              ? `<div class="eyebrow">Line crews · ${game.cuts[0] ? '⚡ Charged' : 'Boost to recharge'}</div><h3>${posting ? 'Post a guard' : selected < 0 ? (game.teams[0].every((c) => c.job) ? 'Queue a follow-up' : 'Nearest free crew') : crewName(selected) + ' selected'}</h3>`
-              : '<div class="eyebrow">The winter contract</div><h2>Keep the lights on</h2><p>After the flood, the towns will hire one company. Test each other’s grids with outages. Each lit site pays its number every second. Can two crews beat East in 100 seconds?</p>'
+              ? `<div class="eyebrow">Line crews · ${chargeText('⚡ Charged', 'Boost to recharge', ' charges')}</div><h3>${posting ? 'Post a guard' : selected < 0 ? (game.teams[0].every((c) => c.job) ? 'Queue a follow-up' : 'Nearest free crew') : crewName(selected) + ' selected'}</h3>`
+              : `<div class="eyebrow">The winter contract${ruleName()}</div><h2>Keep the lights on</h2><p>After the flood, the towns will hire one company. Test each other’s grids with outages. Each lit site pays its number every second. Can two crews beat East in 100 seconds?</p>`
           }
+          const { guardPay } = L.rulesOf(game)
+          const earning = L.staffed(game, 0, view.lit)
           $('crewList').innerHTML = end
             ? ''
             : game.teams[0]
@@ -8428,7 +8709,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                       ? 'En route from ' + point(c.at)
                       : 'At ' + point(j.path.at(-1))
                     : guard
-                      ? '⬟ Guarding adjacent lines'
+                      ? '⬟ Guarding ' +
+                        (guard === c && earning.has(c.at) ? `· +${guardPay}/s` : 'adjacent lines')
                       : 'Ready to travel'
                   return `<button id="crewSelect${n}" aria-pressed="${selected === n}" onclick="lineMode.pick(${n})" ${training ? 'disabled' : ''}><b>${crewName(n)}</b> ${status}<small>${next || task} <span id="remaining${n}"></span></small>${j ? '<div class="track"><i id="progress' + n + '"></i></div>' : ''}</button>`
                 })
@@ -8440,19 +8722,21 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           })
           $('lineEastName').innerHTML =
             'East · ' +
-            (training ? 'Training' : styles[style]) +
+            (training ? 'Training' : rivals()[game.style].name) +
             '<small>' +
             (end
-              ? 'Final income +' + power(game).rate[1] + '/s'
+              ? 'Final income +' + L.read(game, 1).rate + '/s'
               : view.rivals.length + ' of 2 crews visible') +
             '</small>'
           $('lineRate').textContent =
-            '+' + view.rate + '/s · ' + (game.cuts[0] ? 'Charged' : 'No charge')
+            '+' + view.rate + '/s · ' + chargeText('Charged', 'No charge', '')
           preview()
         }
         function renderPins() {
           currentMoves = ordersForMap()
           const ready = step >= 0 && !review && !game.teams.flat().some((c) => c.job)
+          const { pay, guardPay } = L.rulesOf(game)
+          const earning = [0, 1].map((p) => L.staffed(game, p, view.lit))
           let html = ''
           function tagPin(idx, cls, attr, content) {
             const m = currentMoves[idx],
@@ -8461,7 +8745,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             const attrs = m ? ` data-action="${idx}" aria-label="${L.label(m)}"` : ''
             html += `<${tag} class="${cls}${hot ? ' recommend' : ''}" ${attr}${attrs}>${content}</${tag}>`
           }
-          sites.forEach((site, i) => {
+          pay.forEach((value, i) => {
             if (i === 14) return
             const revealed = view.seen.has(i),
               p = revealed ? game.owner[i] : -3
@@ -8475,7 +8759,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                     ? 'westPin'
                     : p === 1
                       ? 'eastPin'
-                      : site[2] === 4
+                      : value >= 4
                         ? 'millPin'
                         : ''
             const mark =
@@ -8484,9 +8768,9 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
                 : p === -2
                   ? '×'
                   : home.includes(i)
-                    ? '⚡'
-                    : site[2]
-                      ? site[2] + game.up[i]
+                    ? '⚡' + (value ? value + game.up[i] : '')
+                    : value
+                      ? value + game.up[i]
                       : '◇'
             const guarding = p >= 0 && L.watching(game, p, i)
             const prefix =
@@ -8494,11 +8778,12 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
               (idx < 0
                 ? ''
                 : { extend: '＋', boost: '↑', watch: guarding ? '' : '⬟', scout: p === 1 ? '? ' : '' }[currentMoves[idx].k] || '')
+            const bonus = earning[p]?.has(i) ? `<b class="guardPay">+${guardPay}</b>` : ''
             tagPin(
               idx,
               cls,
               'data-site="' + i + '"',
-              prefix + mark + '<span class="siteName"> ' + point(i) + '</span>',
+              prefix + mark + bonus + '<span class="siteName"> ' + point(i) + '</span>',
             )
           })
           links.forEach(([a, b], i) => {
@@ -8535,7 +8820,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           const danger = view.rivals.find((r) => r.order?.k === 'cut')?.order
           alert.hidden = !danger || game.t === L.limit
           if (!alert.hidden) {
-            const loss = atRisk(game, danger.i)
+            const loss = atRisk(game, danger.i, L.rulesOf(game))
             const risk = L.guard(game, 0, danger.i)
               ? 'Guarded'
               : loss
@@ -8714,7 +8999,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             step = -1
           } else {
             returnTo = duelSnapshot()
-            game = L.create(seed, style, true)
+            // Nell always teaches classic. Her lines quote its times and payouts.
+            game = L.create(seed, style, true, 'classic')
             started = true
             step = 0
             selected = lessons[step].crew
@@ -8774,6 +9060,29 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           }
           frameId = requestAnimationFrame(frame)
         }
+        // The rules dialog describes the match on screen.
+        function explain() {
+          const { work, leg, outage, scan, boost, charges, stall, guardPay, capture } = L.rulesOf(game)
+          const text = {
+            leg: span(leg),
+            extend: span(work.extend),
+            boost: span(work.boost),
+            gain: '+' + boost + '/s',
+            charges: charges > 1 ? `. You can hold ${charges}` : '',
+            survey: span(work.scout),
+            scan: span(scan),
+            outage: span(outage),
+            cut: span(work.cut),
+            reset: span(work.reset),
+            stall: stall ? ` The blocked crew loses ${span(stall)} too.` : '',
+            capture: capture ? ' Each block wins the guard’s company a charge.' : '',
+            guardPay: guardPay
+              ? ` A lit town or mill pays +${guardPay}/s more while a crew of yours guards it.`
+              : '',
+          }
+          for (const el of $('lineRules').querySelectorAll('[data-rule]'))
+            el.textContent = text[el.dataset.rule]
+        }
         function exit() {
           pause()
           cancelAnimationFrame(frameId)
@@ -8784,6 +9093,13 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           $('lines').hidden = true
         }
         function start(snapshot) {
+          if (snapshot) {
+            const match = (snapshot.returnTo || snapshot).game
+            const rules = L.rulesOf(match)
+            if (!rules || !rivals(rules.id)[match.style])
+              throw Error('This match uses rules the page no longer has.')
+            rulesId = rules.id
+          }
           exit()
           fieldGame.exit()
           pauseLive()
@@ -8796,6 +9112,7 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           if (!terrain) {
             if (!canvas.getContext('webgl2', { antialias: true, alpha: true })) {
               exit()
+              if (!styles[style]) style = 2
               freshLive()
               $('announcement').textContent = 'WebGL unavailable. Playing the grid duel.'
               $('lineReport').innerHTML =
@@ -8821,7 +9138,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             lastEvent = game.events[0]
             $('tour').textContent = step < 0 ? 'Tutorial' : 'Exit tutorial'
           } else {
-            game = L.create(seed, style)
+            if (!rivals()[style]) style = 0
+            game = L.create(seed, style, false, rulesId)
             terrain.size()
             terrain.magnify(0)
           }
@@ -8926,13 +9244,22 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
           tour,
           next,
           guided: () => give(lessons[step].move),
+          explain,
+          linked,
+          rules: () => rulesId,
+          rivals,
+          ruleChoices: () =>
+            Object.values(L.ruleSets).filter((r) => r.offered || r.id === linked || r.id === rulesId),
+          choose: (id) => {
+            rulesId = id
+          },
           finalStretch: () => running && step === -1 && game.t >= 800,
         }
       })()
       // One match per tab. A reload freezes time, including the bot's next random decision.
       const matchKey = 'copper-vale.v1:' + location.pathname
       function saveMatch() {
-        const data = { style, seed, audio: sound.settings() }
+        const data = { style, seed, audio: sound.settings(), linked: lineMode.linked }
         if (lineMode.active()) data.lines = lineMode.snapshot()
         else if (fieldGame.active()) data.field = fieldGame.snapshot()
         else data.grid = { live, saved, state, bot, choice, moves, historyLog, shown, guide, elapsed }
@@ -8973,6 +9300,8 @@ D.COLOR_ATTACHMENT0,Me.__webglTexture,ht,oe+Ze):D.framebufferTexture2D(D.DRAW_FR
             seed = data.seed
             style = data.style
             sound.restore(data.audio)
+            // Following a link to other rules starts a match with them.
+            if (lineMode.linked && data.linked !== lineMode.linked) return lineMode.start()
             if (data.lines) return lineMode.start(data.lines)
             if (data.field) return fieldGame.start(data.field)
             ;({ live, saved, state, bot, choice, moves, historyLog, shown, guide, elapsed } = data.grid)

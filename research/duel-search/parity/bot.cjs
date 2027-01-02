@@ -1,0 +1,15 @@
+const {spawnSync}=require('child_process'),fs=require('fs')
+const html=fs.readFileSync(__dirname + '/../../../copper-vale.prototype.html','utf8')
+const src=(html.match(/<script>([\s\S]*?)<\/script>/)[1]+html.match(/<script id="line-rules">([\s\S]*?)<\/script>/)[1]).replace('const job = params ? planDecide(s, crew, params) : decide(s, crew)','const before = s.rng.state(); const job = planDecide(s, crew, params); LOG.push([s.t,1,crew,before,job?KINDS.indexOf(job.k):-1,job?job.i:-1])')
+const SRC2=src.replace("for (const m of v.legal) {\n            const { k, i } = m,\n              j = plan(s, c.at, m)\n            if (!meets","for (const m of v.legal.sort((a,b)=>RANK[a.k]-RANK[b.k]||a.i-b.i)) {\n            const { k, i } = m,\n              j = plan(s, c.at, m)\n            if (!meets");if(SRC2===src)throw 'no patch';
+const LOG=[],KINDS=['extend','boost','scout','cut','watch'];const load=g=>Function('globalThis','LOG','KINDS','const RANK={boost:0,extend:1,cut:2,scout:3,watch:4};'+SRC2+'\nreturn {LineGame,links}')(g,LOG,KINDS)
+const names=['site','extend','reach','loop','boost','recharge','cut','cutLoad','cutStart','cutEnd','scout','guardThreat','guardRisk','guardStart','travel','border','lateGrow','cutLoop','post']
+const lines=fs.readFileSync(__dirname+'/../results/after-quick-rounds.txt','utf8').trim().split('\n').slice(0,120),lib=fs.readFileSync(__dirname+'/../lib.txt','utf8').trim().split('\n')
+const rand=Math.random,pick=(a,b)=>a+Math.floor(rand()*(b-a+1));const sets={},raw={}
+lines.forEach((l,q)=>{const w=l.split(' R ')[1].trim().split(/\s+/);const v=w.slice(0,13).map(Number),pay=w.slice(13,28).map(Number);v[11]=q%5;v[12]=q>>1&1;if(q%3===0)v[10]=0;for(let i=15;i<29;i++)pay[i]=pay[28-i];const mask=BigInt(w[28]),closed=[];for(let e=0;e<62;e++)if(mask>>BigInt(e)&1n)closed.push(e)
+ const g=lib[pick(0,lib.length-1)].trim().split(' ').slice(1).map(Number);if(g.length!==19)throw 'genes';if(q%2)g[18]=[0,.04,.6,2,3][pick(0,4)];if(q%4===3)g[13]=pick(0,60);const params=Object.fromEntries(names.map((n,i)=>[n,Math.fround(g[i])]))
+ sets['v'+q]={name:'v',work:{extend:v[0],boost:v[1],scout:v[2],cut:v[3],watch:0,reset:v[4]},leg:v[5],outage:v[6],boost:v[7],scan:v[8],charges:v[9],stall:v[10],guardPay:v[11],capture:!!v[12],pay,closed,rivals:[params,params,params]};raw['v'+q]=[v[0],v[1],v[2],v[3],0,v[4],...v.slice(5),...pay,closed.length,...closed,...g].join(' ')})
+const {LineGame:L}=load({COPPER_VALE_RULES:sets});let inp=''
+for(const id in sets)for(let z=0;z<4;z++){LOG.length=0;const s=L.create(pick(1,1e9),0,false,id);while(s.t<1000){L.tick(s);for(let c=0;c<2;c++)if(!s.teams[0][c].job&&rand()<.12){let l=L.read(s,0).legal;const cs=l.filter(m=>m.k==='cut');if(cs.length&&rand()<.5)l=cs;else l=l.filter(m=>m.k==='extend'||m.k==='boost'||m.k==='watch'&&rand()<.1);if(!l.length)continue;const m=l[pick(0,l.length-1)];if(L.dispatch(s,0,c,m))LOG.push([s.t,0,c,0,KINDS.indexOf(m.k),m.i])}}
+ inp+='R '+raw[id]+'\n'+LOG.length+'\n'+LOG.map(x=>x.join(' ')).join('\n')+'\n'+[...s.score,...s.cuts].join(' ')+'\n'}
+console.log(spawnSync(__dirname+'/bot',{input:inp}).stdout.toString())

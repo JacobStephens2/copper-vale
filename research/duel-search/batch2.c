@@ -1,0 +1,3 @@
+// batch2 in out leagues epochs seed part parts [verbose]
+#include "deep2.h"
+int main(int c,char**v){NOISE=3;RE=10;initmirror();loadlib("lib.txt");FILE*h=fopen(v[1],"r"),*o=fopen(v[2],"a");int L=atoi(v[3]),ep=atoi(v[4]),sd=atoi(v[5]),pt=atoi(v[6]),ps=atoi(v[7]);static char S[4000];int j=0;static M2 d;while(fgets(S,4000,h)){char*q=strstr(S," R ");if(!q||j++%ps!=pt)continue;FILE*m=fmemopen(q+3,strlen(q+3),"r");Rules r;rrules(m,&r);fclose(m);S_=(j*131ull+sd*7919ull)*1099511628211ull+3;for(int i=0;i<20;i++)xr();many(&r,L,ep,&d);p2(o,&r,&d);if(c>8)for(int k=0;k<4;k++)if(d.have[k]){fprintf(o,"plan %d %.3f",k,d.u[k]);for(int g=0;g<NG;g++)fprintf(o," %.4f",d.best[k].g[g]);fprintf(o,"\n");fflush(o);}}}
